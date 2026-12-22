@@ -1,0 +1,19 @@
+# Build outputs
+build/
+out/
+*.user
+*.suo
+*.aps
+
+# Reference proprietary binaries & raw RE evidence dumps (NEVER redistribute)
+winrar-*.exe
+WinRAR.exe
+Rar.exe
+7z.dll
+research/**/evidence/
+research/winrar/unpacked/
+
+# Packaging outputs & local logs
+dist/
+*.log
+*.tmp

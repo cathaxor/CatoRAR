@@ -1,0 +1,20 @@
+{
+  "name": "catorar",
+  "version-semver": "1.0.0",
+  "description": "CatoRAR — Advanced Native Windows x64 Archive Manager by CatHaxor",
+  "homepage": "https://cathaxor.com",
+  "builtin-baseline": "79db22a0434737f8677deeff75768f1bd947244e",
+  "dependencies": [
+    {
+      "name": "libarchive",
+      "default-features": false,
+      "features": ["bzip2", "lz4", "lzma", "zstd"]
+    },
+    "zlib",
+    "zstd",
+    "liblzma",
+    "bzip2",
+    "lz4",
+    "gtest"
+  ]
+}
