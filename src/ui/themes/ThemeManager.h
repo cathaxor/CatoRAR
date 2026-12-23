@@ -6,7 +6,9 @@
 #include <QIcon>
 #include <QString>
 
+class QAbstractScrollArea;
 class QApplication;
+class QProgressBar;
 class QWidget;
 class QVBoxLayout;
 
@@ -37,6 +39,10 @@ public:
     static void apply(QApplication* app, QWidget* mainWindow, const AppSettings& settings);
     static bool animationsEnabled();
     static void reveal(QWidget* widget);
+    static void animateWindowOpen(QWidget* window);
+    static void animatePanelVisible(QWidget* panel, bool show, int minW, int maxW, int targetW);
+    static void animateProgressBar(QProgressBar* bar, int targetValue);
+    static void enableSmoothScrolling(QAbstractScrollArea* area);
     static void addDialogHeading(QVBoxLayout* layout, const QString& title, const QString& subtitle = {});
 
     // Render crisp HiDPI tinted SVG icon from embedded :/icons/<name>.svg

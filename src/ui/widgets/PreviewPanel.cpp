@@ -51,10 +51,12 @@ PreviewPanel::PreviewPanel(QWidget* parent) : QWidget(parent) {
     textView_ = new QPlainTextEdit(views_);
     textView_->setReadOnly(true);
     textView_->setProperty("codeView", true);
+    ThemeManager::enableSmoothScrolling(textView_);
     views_->addWidget(textView_);
 
     auto* imgScroll = new QScrollArea(views_);
     imgScroll->setWidgetResizable(true);
+    ThemeManager::enableSmoothScrolling(imgScroll);
     imageView_ = new QLabel(tr("No image loaded"), imgScroll);
     imageView_->setAlignment(Qt::AlignCenter);
     imgScroll->setWidget(imageView_);
@@ -64,11 +66,13 @@ PreviewPanel::PreviewPanel(QWidget* parent) : QWidget(parent) {
     hexView_->setReadOnly(true);
     hexView_->setProperty("codeView", true);
     hexView_->setLineWrapMode(QPlainTextEdit::NoWrap);
+    ThemeManager::enableSmoothScrolling(hexView_);
     views_->addWidget(hexView_);
 
     hashView_ = new QPlainTextEdit(views_);
     hashView_->setReadOnly(true);
     hashView_->setProperty("codeView", true);
+    ThemeManager::enableSmoothScrolling(hashView_);
     views_->addWidget(hashView_);
     detailsLayout->addWidget(views_, 1);
 

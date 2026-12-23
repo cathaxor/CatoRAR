@@ -1,79 +1,79 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1E1842"/>
-      <stop offset="55%" stop-color="#131028"/>
-      <stop offset="100%" stop-color="#0B0A16"/>
+      <stop offset="0%" stop-color="#13264D"/>
+      <stop offset="55%" stop-color="#0C1730"/>
+      <stop offset="100%" stop-color="#070E1E"/>
     </linearGradient>
     <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.75"/>
-      <stop offset="50%" stop-color="#7C5CFC" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#4C1D95" stop-opacity="0.7"/>
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#3B82F6" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#1D4ED8" stop-opacity="0.75"/>
     </linearGradient>
     <linearGradient id="catGrad" x1="0" y1="0" x2="0.8" y2="1">
-      <stop offset="0%" stop-color="#A78BFA"/>
-      <stop offset="50%" stop-color="#7C5CFC"/>
-      <stop offset="100%" stop-color="#5B35E5"/>
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#2563EB"/>
     </linearGradient>
     <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#27204D"/>
-      <stop offset="100%" stop-color="#171330"/>
+      <stop offset="0%" stop-color="#172C55"/>
+      <stop offset="100%" stop-color="#0E1B38"/>
     </linearGradient>
     <linearGradient id="zipGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#F5F3FF"/>
-      <stop offset="100%" stop-color="#C4B5FD"/>
+      <stop offset="0%" stop-color="#F0F8FF"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
     </linearGradient>
     <linearGradient id="eyeGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#BFDBFE"/>
     </linearGradient>
   </defs>
 
   <!-- Crisp Rounded Squircle Base (transparent corners outside) -->
   <rect x="10" y="10" width="236" height="236" rx="56" fill="url(#bg)" stroke="url(#rim)" stroke-width="5"/>
 
-  <!-- Subtle top ambient sheen -->
+  <!-- Subtle top ambient oceanic sheen -->
   <path d="M66 15 H190 C216 15 236 33 240 58 C206 42 166 36 128 36 C90 36 50 42 16 58 C20 33 40 15 66 15 Z"
-        fill="#A78BFA" opacity="0.10"/>
+        fill="#60A5FA" opacity="0.12"/>
 
   <!-- Geometric Cat Ears seamlessly rising from the archive vault -->
   <path d="M56 106 L56 54 C56 44 67 39 75 45 L112 78 Z" fill="url(#catGrad)"/>
   <path d="M200 106 L200 54 C200 44 189 39 181 45 L144 78 Z" fill="url(#catGrad)"/>
   <!-- Inner ear facets -->
-  <path d="M68 92 L68 65 L94 82 Z" fill="#171330" opacity="0.65"/>
-  <path d="M188 92 L188 65 L162 82 Z" fill="#171330" opacity="0.65"/>
+  <path d="M68 92 L68 65 L94 82 Z" fill="#0E1B38" opacity="0.68"/>
+  <path d="M188 92 L188 65 L162 82 Z" fill="#0E1B38" opacity="0.68"/>
 
   <!-- Sleek Archive Box Body -->
   <rect x="46" y="82" width="164" height="128" rx="28" fill="url(#bodyGrad)" stroke="url(#catGrad)" stroke-width="7"/>
 
   <!-- Top Lid Seam -->
-  <path d="M50 115 H206" stroke="#7C5CFC" stroke-width="4" opacity="0.65"/>
-  <path d="M50 110 C50 96 60 86 74 86 H182 C196 86 206 96 206 110 V114 H50 Z" fill="#7C5CFC" opacity="0.18"/>
+  <path d="M50 115 H206" stroke="#3B82F6" stroke-width="4" opacity="0.7"/>
+  <path d="M50 110 C50 96 60 86 74 86 H182 C196 86 206 96 206 110 V114 H50 Z" fill="#3B82F6" opacity="0.20"/>
 
   <!-- Center Archive Zipper Channel -->
-  <rect x="119" y="86" width="18" height="120" rx="4" fill="#0F0C20"/>
+  <rect x="119" y="86" width="18" height="120" rx="4" fill="#081124"/>
 
   <!-- Minimalist Alternating Zipper Teeth -->
-  <rect x="121" y="92"  width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
-  <rect x="128.5" y="100" width="6.5" height="5.5" rx="1.8" fill="#C4B5FD"/>
-  <rect x="121" y="108" width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
-  <rect x="128.5" y="116" width="6.5" height="5.5" rx="1.8" fill="#C4B5FD"/>
-  <rect x="121" y="124" width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
-  <rect x="128.5" y="132" width="6.5" height="5.5" rx="1.8" fill="#C4B5FD"/>
-  <rect x="121" y="140" width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
+  <rect x="121" y="92"  width="6.5" height="5.5" rx="1.8" fill="#60A5FA"/>
+  <rect x="128.5" y="100" width="6.5" height="5.5" rx="1.8" fill="#93C5FD"/>
+  <rect x="121" y="108" width="6.5" height="5.5" rx="1.8" fill="#60A5FA"/>
+  <rect x="128.5" y="116" width="6.5" height="5.5" rx="1.8" fill="#93C5FD"/>
+  <rect x="121" y="124" width="6.5" height="5.5" rx="1.8" fill="#60A5FA"/>
+  <rect x="128.5" y="132" width="6.5" height="5.5" rx="1.8" fill="#93C5FD"/>
+  <rect x="121" y="140" width="6.5" height="5.5" rx="1.8" fill="#60A5FA"/>
 
   <!-- Precision Zipper Clasp / Pull Tab -->
   <rect x="114" y="148" width="28" height="38" rx="11" fill="url(#zipGrad)"/>
-  <rect x="122" y="167" width="12" height="11" rx="4.5" fill="#171330"/>
-  <rect x="123" y="153" width="10" height="4" rx="2" fill="#7C5CFC"/>
+  <rect x="122" y="167" width="12" height="11" rx="4.5" fill="#0E1B38"/>
+  <rect x="123" y="153" width="10" height="4" rx="2" fill="#2563EB"/>
 
   <!-- Sharp Minimalist Cat Eyes -->
   <rect x="70" y="138" width="28" height="12" rx="6" fill="url(#eyeGrad)"/>
   <rect x="158" y="138" width="28" height="12" rx="6" fill="url(#eyeGrad)"/>
 
   <!-- Subtle Geometric Whisker Accents -->
-  <line x1="64" y1="168" x2="94" y2="168" stroke="#8B7EC8" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
-  <line x1="72" y1="181" x2="94" y2="178" stroke="#8B7EC8" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
-  <line x1="162" y1="168" x2="192" y2="168" stroke="#8B7EC8" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
-  <line x1="162" y1="178" x2="184" y2="181" stroke="#8B7EC8" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  <line x1="64" y1="168" x2="94" y2="168" stroke="#60A5FA" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+  <line x1="72" y1="181" x2="94" y2="178" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" opacity="0.40"/>
+  <line x1="162" y1="168" x2="192" y2="168" stroke="#60A5FA" stroke-width="4.5" stroke-linecap="round" opacity="0.65"/>
+  <line x1="162" y1="178" x2="184" y2="181" stroke="#60A5FA" stroke-width="4" stroke-linecap="round" opacity="0.40"/>
 </svg>

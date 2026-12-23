@@ -65,6 +65,8 @@ BrowserTabWidget::BrowserTabWidget(QWidget* parent) : QWidget(parent) {
 
     stack_->addWidget(treeView_);
     stack_->addWidget(listView_);
+    ThemeManager::enableSmoothScrolling(treeView_);
+    ThemeManager::enableSmoothScrolling(listView_);
     layout->addWidget(stack_);
 
     connect(treeView_, &QTreeView::activated, this, &BrowserTabWidget::onItemActivated);

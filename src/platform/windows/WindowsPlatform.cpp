@@ -142,7 +142,7 @@ std::string WindowsPlatform::systemAccentColorHex() {
         return std::string(buf);
     }
 #endif
-    return "#7C5CFC";
+    return "#3B82F6";
 }
 
 bool WindowsPlatform::openWithDefaultApp(const std::filesystem::path& path) {

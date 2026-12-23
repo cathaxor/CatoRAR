@@ -168,8 +168,7 @@ void MainWindow::setupMenus() {
     actSidebar_->setChecked(settings_.showSidebar);
     connect(actSidebar_, &QAction::toggled, this, [this](bool on) {
         settings_.showSidebar = on;
-        sidebar_->setVisible(on);
-        if (on) ThemeManager::reveal(sidebar_);
+        ThemeManager::animatePanelVisible(sidebar_, on, 145, 250, 165);
     });
 
     actPreviewPanel_ = mView->addAction(tr("Show Preview Panel"));
@@ -177,8 +176,9 @@ void MainWindow::setupMenus() {
     actPreviewPanel_->setChecked(settings_.showPreviewPanel);
     connect(actPreviewPanel_, &QAction::toggled, this, [this](bool on) {
         settings_.showPreviewPanel = on;
-        previewPanel_->setVisible(on && currentBrowserTab());
-        if (on && currentBrowserTab()) actionViewPreview();
+        const bool shouldShow = on && currentBrowserTab() != nullptr;
+        ThemeManager::animatePanelVisible(previewPanel_, shouldShow, 205, 420, 235);
+        if (shouldShow) actionViewPreview();
     });
 
     auto* actHidden = mView->addAction("Show Hidden Files");

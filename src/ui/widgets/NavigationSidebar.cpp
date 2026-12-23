@@ -40,6 +40,7 @@ NavigationSidebar::NavigationSidebar(QWidget* parent) : QWidget(parent) {
     tree_->setUniformRowHeights(true);
     tree_->setRootIsDecorated(true);
     tree_->setStyleSheet("QTreeWidget { background: transparent; border: none; }");
+    ThemeManager::enableSmoothScrolling(tree_);
 
     connect(tree_, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem* item, int) {
         const QString kind = item->data(0, kRoleKind).toString();

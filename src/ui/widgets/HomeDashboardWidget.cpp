@@ -28,6 +28,7 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
     scroll->setProperty("workspaceScroll", true);
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
+    ThemeManager::enableSmoothScrolling(scroll);
     outer->addWidget(scroll);
 
     auto* content = new QWidget(scroll);

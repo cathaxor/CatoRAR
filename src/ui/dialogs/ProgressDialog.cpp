@@ -117,11 +117,13 @@ void ProgressDialog::onProgress(const ProgressSnapshot& s) {
 
     if (s.currentFileBytesTotal > 0) {
         fileBar_->setRange(0, 100);
-        fileBar_->setValue(static_cast<int>(std::min<uint64_t>(100, (s.currentFileBytesDone * 100) / s.currentFileBytesTotal)));
+        ThemeManager::animateProgressBar(
+            fileBar_, static_cast<int>(std::min<uint64_t>(100, (s.currentFileBytesDone * 100) / s.currentFileBytesTotal)));
     }
     if (s.totalBytesExpected > 0) {
         overallBar_->setRange(0, 100);
-        overallBar_->setValue(static_cast<int>(std::min<uint64_t>(100, (s.totalBytesDone * 100) / s.totalBytesExpected)));
+        ThemeManager::animateProgressBar(
+            overallBar_, static_cast<int>(std::min<uint64_t>(100, (s.totalBytesDone * 100) / s.totalBytesExpected)));
     } else {
         overallBar_->setRange(0, 0);
     }

@@ -6,11 +6,11 @@
 
 **Modern, Security-First Native Archive Manager for Windows 10 & Windows 11 (x64)**
 
-[![Release](https://img.shields.io/github/v/release/cathaxor/CatoRAR?style=for-the-badge&color=7C5CFC&label=Release)](https://github.com/cathaxor/CatoRAR/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0F172A?style=for-the-badge&logo=windows11&logoColor=7C5CFC)](#downloads)
-[![Stack](https://img.shields.io/badge/Built%20With-C%2B%2B20%20%2B%20Qt%206-1C202A?style=for-the-badge&logo=qt&logoColor=22C55E)](#architecture)
+[![Release](https://img.shields.io/github/v/release/cathaxor/CatoRAR?style=for-the-badge&color=3B82F6&label=Release)](https://github.com/cathaxor/CatoRAR/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0B1120?style=for-the-badge&logo=windows11&logoColor=3B82F6)](#downloads)
+[![Stack](https://img.shields.io/badge/Built%20With-C%2B%2B20%20%2B%20Qt%206-152036?style=for-the-badge&logo=qt&logoColor=22C55E)](#architecture)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
-[![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-7C5CFC?style=for-the-badge)](#localization)
+[![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-3B82F6?style=for-the-badge)](#localization)
 
 *Combining the practical power of classic Windows archive managers with a redesigned Fluent-inspired desktop UI, browser-style tabs, hardened archive extraction, Explorer integration, and a shared CLI.*
 
@@ -31,7 +31,7 @@
 
 <div align="center">
 
-**Home Dashboard — Fluent Dark Theme**
+**Home Dashboard — Sapphire Blue Theme**
 <img src="docs/screenshots/home-dashboard-dark.png" alt="CatoRAR Home Dashboard" width="96%" />
 
 <br/><br/>
@@ -49,9 +49,9 @@ Get the latest Windows x64 binaries from the [**GitHub Releases**](https://githu
 
 | Edition | Download | Size | Description |
 |---|---|---:|---|
-| **Windows Installer** | [`CatoRAR-Setup-x64.exe`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.1/CatoRAR-Setup-x64.exe) | 11.4 MB | Guided setup with optional Explorer context menu, non-destructive OpenWith associations, and optional user `PATH` for `catorar-cli.exe` |
-| **Portable Edition** | [`CatoRAR-Portable-x64.zip`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.1/CatoRAR-Portable-x64.zip) | 13.3 MB | Extract and run anywhere — includes `portable.flag` so settings stay local with zero persistent registry writes unless opted in |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.1/SHA256SUMS.txt) | 181 B | Official SHA-256 verification manifest |
+| **Windows Installer** | [`CatoRAR-Setup-x64.exe`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.2/CatoRAR-Setup-x64.exe) | 11.4 MB | Guided setup with optional Explorer context menu, non-destructive OpenWith associations, and optional user `PATH` for `catorar-cli.exe` |
+| **Portable Edition** | [`CatoRAR-Portable-x64.zip`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.2/CatoRAR-Portable-x64.zip) | 13.3 MB | Extract and run anywhere — includes `portable.flag` so settings stay local with zero persistent registry writes unless opted in |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.2/SHA256SUMS.txt) | 181 B | Official SHA-256 verification manifest |
 
 <details>
 <summary>Verify download integrity (PowerShell)</summary>
@@ -61,8 +61,8 @@ Get-FileHash .\CatoRAR-Setup-x64.exe -Algorithm SHA256
 Get-FileHash .\CatoRAR-Portable-x64.zip -Algorithm SHA256
 ```
 
-- `CatoRAR-Setup-x64.exe`: `57938c0c949b3d313b418e1542facb2cff71178dc72cdc944a26ffec73719f23`
-- `CatoRAR-Portable-x64.zip`: `6fc404a7677ecc6162b091885f9d114d45194c2bea34fccf02e684b53ac6f018`
+- `CatoRAR-Setup-x64.exe`: `a983767d343d8de08d1f1be04d739119e27b07b078572fa7336cb4c06ea69a4c`
+- `CatoRAR-Portable-x64.zip`: `8e6febbecf997f72c1d06d672e655520e6de1aa15a243eae32444274a1ecf58a`
 
 </details>
 
@@ -79,7 +79,7 @@ Get-FileHash .\CatoRAR-Portable-x64.zip -Algorithm SHA256
 
 ### Native Fluent-Inspired Desktop UI
 - **Pure C++20 & Qt 6.8.3 Widgets** — instant startup (`~178 ms` to first interactive window), ultra-low idle RAM (`~16.4 MB` private), zero Chromium/Electron overhead.
-- **Dark, Light & System Themes** with customizable accent colors (`#7C5CFC` default), Windows 11 Mica backdrop (with graceful Windows 10 fallback), HiDPI `PerMonitorV2`, and `longPathAware`.
+- **Sapphire Dark & Arctic Light Blue Themes** with customizable accent colors (`#3B82F6` default), Windows 11 Mica backdrop (with graceful Windows 10 fallback), GPU-composited window fade-in, smooth 60 FPS wheel scrolling, sliding panels, HiDPI `PerMonitorV2`, and `longPathAware`.
 - **Browser-Style Multi-Tab Workflow** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Shift+T`, middle-click close, tab duplication) supporting multiple archives and local folders side by side.
 - **5 File Browser Views** (Details, List, Small Icons, Large Icons, Grid), collapsible sidebar, breadcrumb navigation, live filtering, and native Windows system file icons.
 

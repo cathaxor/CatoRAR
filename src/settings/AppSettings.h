@@ -58,7 +58,7 @@ struct ExplorerMenuToggles {
 struct AppSettings {
     // Appearance
     ThemeMode themeMode = ThemeMode::Dark;
-    std::string accentColorHex = "#7C5CFC";
+    std::string accentColorHex = "#3B82F6";
     bool useSystemAccentColor = false;
     bool enableMicaBackdrop = true;
     int fontSizePt = 9;

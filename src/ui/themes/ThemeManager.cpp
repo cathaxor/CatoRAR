@@ -1,18 +1,27 @@
 #include "ui/themes/ThemeManager.h"
 #include "platform/windows/WindowsPlatform.h"
 
+#include <QAbstractScrollArea>
 #include <QApplication>
 #include <QDialog>
+#include <QEvent>
 #include <QFont>
 #include <QHash>
 #include <QLabel>
 #include <QPainter>
 #include <QPalette>
 #include <QPixmap>
+#include <QPointer>
+#include <QProgressBar>
+#include <QPropertyAnimation>
+#include <QScrollBar>
 #include <QSvgRenderer>
 #include <QTabWidget>
+#include <QVariantAnimation>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 #include <QWidget>
+#include <algorithm>
 
 namespace catorar::ui {
 
@@ -22,6 +31,77 @@ namespace {
 bool useAnimations = true;
 QHash<QString, QIcon> g_iconCache;
 QIcon g_logoIcon;
+
+// GPU-composited DWM windowOpacity fade-in for dialogs & windows (zero offscreen widget stutter)
+class WindowMotionFilter final : public QObject {
+public:
+    using QObject::QObject;
+
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() == QEvent::Show && ThemeManager::animationsEnabled()) {
+            if (auto* w = qobject_cast<QWidget*>(watched); w && w->isWindow()) {
+                const QByteArrayView cls(w->metaObject()->className());
+                if (cls.startsWith("catorar::ui::")) {
+                    ThemeManager::animateWindowOpen(w);
+                }
+            }
+        }
+        return false;
+    }
+};
+
+// Lightweight 60 FPS interpolated mouse-wheel scrolling for scroll areas & item views
+class SmoothScrollFilter final : public QObject {
+public:
+    explicit SmoothScrollFilter(QAbstractScrollArea* area)
+        : QObject(area), area_(area) {
+        anim_ = new QVariantAnimation(this);
+        anim_->setDuration(155);
+        anim_->setEasingCurve(QEasingCurve::OutCubic);
+        connect(anim_, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
+            if (area_ && area_->verticalScrollBar()) {
+                area_->verticalScrollBar()->setValue(v.toInt());
+            }
+        });
+    }
+
+    bool eventFilter(QObject* /*watched*/, QEvent* event) override {
+        if (!area_ || !ThemeManager::animationsEnabled()) return false;
+        if (event->type() == QEvent::Wheel) {
+            auto* we = static_cast<QWheelEvent*>(event);
+            if (we->modifiers() != Qt::NoModifier) return false;
+            auto* sb = area_->verticalScrollBar();
+            if (!sb || sb->maximum() <= sb->minimum()) return false;
+
+            const int dy = we->angleDelta().y();
+            if (dy == 0) return false;
+
+            const int step = std::max(36, sb->singleStep() * 3);
+            const int deltaPx = -(dy * step) / 120;
+            const int base = (anim_->state() == QAbstractAnimation::Running)
+                                 ? anim_->endValue().toInt()
+                                 : sb->value();
+            const int target = std::clamp(base + deltaPx, sb->minimum(), sb->maximum());
+            if (target == sb->value() && anim_->state() != QAbstractAnimation::Running) {
+                return false;
+            }
+            anim_->stop();
+            anim_->setStartValue(sb->value());
+            anim_->setEndValue(target);
+            anim_->start();
+            we->accept();
+            return true;
+        }
+        if (event->type() == QEvent::MouseButtonPress) {
+            anim_->stop();
+        }
+        return false;
+    }
+
+private:
+    QPointer<QAbstractScrollArea> area_;
+    QVariantAnimation* anim_ = nullptr;
+};
 }
 
 bool ThemeManager::animationsEnabled() {
@@ -29,8 +109,109 @@ bool ThemeManager::animationsEnabled() {
 }
 
 void ThemeManager::reveal(QWidget* /*widget*/) {
-    // Intentionally avoid QGraphicsOpacityEffect offscreen software rasterization
-    // so dialogs, tabs, and panels open instantaneously with zero frame drops.
+    // Avoid software QGraphicsOpacityEffect on child widgets; use GPU windowOpacity & slide animations instead.
+}
+
+void ThemeManager::animateWindowOpen(QWidget* window) {
+    if (!window || !animationsEnabled()) return;
+    if (window->property("catorarWinAnimRunning").toBool()) return;
+    window->setProperty("catorarWinAnimRunning", true);
+    window->setWindowOpacity(0.0);
+    auto* anim = new QPropertyAnimation(window, "windowOpacity", window);
+    anim->setStartValue(0.0);
+    anim->setEndValue(1.0);
+    anim->setDuration(145);
+    anim->setEasingCurve(QEasingCurve::OutCubic);
+    QPointer<QWidget> guard(window);
+    QObject::connect(anim, &QPropertyAnimation::finished, window, [guard] {
+        if (guard) {
+            guard->setWindowOpacity(1.0);
+            guard->setProperty("catorarWinAnimRunning", false);
+        }
+    });
+    anim->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void ThemeManager::animatePanelVisible(QWidget* panel, bool show, int minW, int maxW, int targetW) {
+    if (!panel) return;
+    if (!animationsEnabled()) {
+        panel->setMinimumWidth(minW);
+        panel->setMaximumWidth(maxW);
+        panel->setVisible(show);
+        return;
+    }
+
+    if (auto* prev = panel->findChild<QVariantAnimation*>(QStringLiteral("catorarPanelAnim"))) {
+        prev->stop();
+        prev->deleteLater();
+    }
+
+    const int startW = show ? (panel->isVisible() ? panel->width() : 0) : panel->width();
+    const int endW = show ? std::clamp(targetW, minW, maxW) : 0;
+
+    if (show && !panel->isVisible()) {
+        panel->setMinimumWidth(0);
+        panel->setMaximumWidth(0);
+        panel->show();
+    } else if (!show && !panel->isVisible()) {
+        return;
+    }
+
+    panel->setMinimumWidth(0);
+    auto* anim = new QVariantAnimation(panel);
+    anim->setObjectName(QStringLiteral("catorarPanelAnim"));
+    anim->setStartValue(startW);
+    anim->setEndValue(endW);
+    anim->setDuration(165);
+    anim->setEasingCurve(QEasingCurve::OutCubic);
+
+    QPointer<QWidget> guard(panel);
+    QObject::connect(anim, &QVariantAnimation::valueChanged, panel, [guard](const QVariant& v) {
+        if (guard) guard->setMaximumWidth(std::max(0, v.toInt()));
+    });
+    QObject::connect(anim, &QVariantAnimation::finished, panel, [guard, show, minW, maxW] {
+        if (!guard) return;
+        if (show) {
+            guard->setMinimumWidth(minW);
+            guard->setMaximumWidth(maxW);
+        } else {
+            guard->hide();
+            guard->setMinimumWidth(minW);
+            guard->setMaximumWidth(maxW);
+        }
+    });
+    anim->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+void ThemeManager::animateProgressBar(QProgressBar* bar, int targetValue) {
+    if (!bar) return;
+    const int clamped = std::clamp(targetValue, bar->minimum(), bar->maximum());
+    if (!animationsEnabled() || bar->maximum() <= bar->minimum() || std::abs(clamped - bar->value()) <= 1) {
+        bar->setValue(clamped);
+        return;
+    }
+    auto* anim = bar->findChild<QVariantAnimation*>(QStringLiteral("catorarBarAnim"));
+    if (!anim) {
+        anim = new QVariantAnimation(bar);
+        anim->setObjectName(QStringLiteral("catorarBarAnim"));
+        anim->setDuration(120);
+        anim->setEasingCurve(QEasingCurve::OutCubic);
+        QPointer<QProgressBar> guard(bar);
+        QObject::connect(anim, &QVariantAnimation::valueChanged, bar, [guard](const QVariant& v) {
+            if (guard) guard->setValue(v.toInt());
+        });
+    }
+    anim->stop();
+    anim->setStartValue(bar->value());
+    anim->setEndValue(clamped);
+    anim->start();
+}
+
+void ThemeManager::enableSmoothScrolling(QAbstractScrollArea* area) {
+    if (!area || !area->viewport() || area->property("catorarSmoothScroll").toBool()) return;
+    area->setProperty("catorarSmoothScroll", true);
+    auto* filter = new SmoothScrollFilter(area);
+    area->viewport()->installEventFilter(filter);
 }
 
 void ThemeManager::addDialogHeading(QVBoxLayout* layout, const QString& title, const QString& subtitle) {
@@ -53,35 +234,35 @@ ThemePalette ThemeManager::resolvePalette(const AppSettings& settings) {
 
     QColor accent(QString::fromStdString(
         settings.useSystemAccentColor ? WindowsPlatform::systemAccentColorHex() : settings.accentColorHex));
-    if (!accent.isValid()) accent = QColor("#7C5CFC");
+    if (!accent.isValid()) accent = QColor("#3B82F6");
 
     ThemePalette p;
     p.isDark = dark;
     p.accent = accent;
-    p.accentHover = dark ? accent.lighter(114) : accent.darker(108);
+    p.accentHover = dark ? accent.lighter(115) : accent.darker(108);
     p.accentPressed = dark ? accent.darker(115) : accent.darker(120);
     p.success = QColor("#22C55E");
     p.warning = QColor("#F59E0B");
     p.error = QColor("#EF4444");
 
     if (dark) {
-        p.bgMain = QColor("#111019");
-        p.bgSidebar = QColor("#171522");
-        p.bgSurface = QColor("#1E1B2C");
-        p.bgElevated = QColor("#2B2540");
-        p.border = QColor("#3B344F");
-        p.borderSubtle = QColor("#302943");
-        p.textPrimary = QColor("#F7F4FF");
-        p.textSecondary = QColor("#B8AECF");
+        p.bgMain = QColor("#0B1120");
+        p.bgSidebar = QColor("#0F172A");
+        p.bgSurface = QColor("#152036");
+        p.bgElevated = QColor("#1E2E4C");
+        p.border = QColor("#2C436B");
+        p.borderSubtle = QColor("#1E3050");
+        p.textPrimary = QColor("#F0F6FF");
+        p.textSecondary = QColor("#93AACB");
     } else {
-        p.bgMain = QColor("#F5F2FC");
-        p.bgSidebar = QColor("#EDE8F8");
+        p.bgMain = QColor("#F0F6FE");
+        p.bgSidebar = QColor("#E4EEFC");
         p.bgSurface = QColor("#FFFFFF");
-        p.bgElevated = QColor("#E8DFF8");
-        p.border = QColor("#D1C6E6");
-        p.borderSubtle = QColor("#DED5EE");
-        p.textPrimary = QColor("#201731");
-        p.textSecondary = QColor("#5C526D");
+        p.bgElevated = QColor("#D8E8FC");
+        p.border = QColor("#B8D2F4");
+        p.borderSubtle = QColor("#CFE1F8");
+        p.textPrimary = QColor("#0E1B33");
+        p.textSecondary = QColor("#4B6384");
     }
     return p;
 }
@@ -487,6 +668,10 @@ void ThemeManager::apply(QApplication* app, QWidget* mainWindow, const AppSettin
     useAnimations = settings.enableAnimations;
 
     if (app) {
+        if (!app->property("catorarWindowMotion").toBool()) {
+            app->installEventFilter(new WindowMotionFilter(app));
+            app->setProperty("catorarWindowMotion", true);
+        }
         QPalette pal;
         pal.setColor(QPalette::Window, current_.bgMain);
         pal.setColor(QPalette::WindowText, current_.textPrimary);

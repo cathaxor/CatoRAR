@@ -168,7 +168,7 @@ AppSettings SettingsStore::load(const std::filesystem::path& path) {
     };
 
     s.themeMode = static_cast<ThemeMode>(std::clamp(getInt("themeMode", 0), 0, 2));
-    s.accentColorHex = getStr("accentColorHex", "#7C5CFC");
+    s.accentColorHex = getStr("accentColorHex", "#3B82F6");
     s.useSystemAccentColor = getBool("useSystemAccentColor", false);
     s.enableMicaBackdrop = getBool("enableMicaBackdrop", true);
     s.fontSizePt = std::clamp(getInt("fontSizePt", 10), 8, 18);
