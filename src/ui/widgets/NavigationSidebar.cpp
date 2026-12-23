@@ -6,6 +6,7 @@
 #include <QLabel>
 #include <QStandardPaths>
 #include <QStorageInfo>
+#include <QTimer>
 #include <QVBoxLayout>
 
 namespace catorar::ui {
@@ -18,21 +19,23 @@ constexpr int kRolePath = Qt::UserRole + 2;
 NavigationSidebar::NavigationSidebar(QWidget* parent) : QWidget(parent) {
     setObjectName("SidebarContainer");
     setAttribute(Qt::WA_StyledBackground);
-    setMinimumWidth(176);
-    setMaximumWidth(320);
+    setMinimumWidth(145);
+    setMaximumWidth(250);
 
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(10, 12, 10, 10);
-    layout->setSpacing(7);
+    layout->setContentsMargins(6, 8, 6, 6);
+    layout->setSpacing(4);
 
     auto* heading = new QLabel(tr("Places"), this);
     heading->setProperty("typeRole", "section");
-    heading->setContentsMargins(5, 0, 0, 0);
+    heading->setContentsMargins(4, 0, 0, 0);
     layout->addWidget(heading);
 
     tree_ = new QTreeWidget(this);
     tree_->setHeaderHidden(true);
-    tree_->setIndentation(14);
+    tree_->setIndentation(12);
+    tree_->setIconSize(QSize(14, 14));
+    tree_->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     tree_->setAccessibleName(tr("Places"));
     tree_->setUniformRowHeights(true);
     tree_->setRootIsDecorated(true);
@@ -58,7 +61,7 @@ void NavigationSidebar::refresh(const AppSettings& settings) {
                        const QString& kind, const QString& path) {
         auto* it = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree_);
         it->setText(0, label);
-        it->setIcon(0, ThemeManager::icon(iconName, kind == "home" ? pal.accent : pal.textSecondary, 16));
+        it->setIcon(0, ThemeManager::icon(iconName, kind == "home" ? pal.accent : pal.textSecondary, 14));
         it->setData(0, kRoleKind, kind);
         it->setData(0, kRolePath, path);
         if (!path.isEmpty()) it->setToolTip(0, path);
@@ -96,12 +99,24 @@ void NavigationSidebar::refresh(const AppSettings& settings) {
 
     auto* pc = new QTreeWidgetItem(tree_, {"This PC"});
     pc->setExpanded(true);
-    for (const QStorageInfo& vol : QStorageInfo::mountedVolumes()) {
-        if (!vol.isValid() || !vol.isReady()) continue;
-        QString label = vol.rootPath();
-        if (!vol.name().isEmpty()) label += " (" + vol.name() + ")";
-        addLeaf(pc, label, "drive", "folder", vol.rootPath());
-    }
+    // Defer volume probing to next event-loop tick so startup never stalls on sleeping drives
+    const uint64_t gen = ++refreshGen_;
+    QTimer::singleShot(0, this, [this, pc, gen] {
+        if (gen != refreshGen_ || !tree_) return;
+        const auto& pal = ThemeManager::currentPalette();
+        const QIcon driveIcon = ThemeManager::icon("drive", pal.textSecondary, 14);
+        for (const QStorageInfo& vol : QStorageInfo::mountedVolumes()) {
+            if (!vol.isValid() || !vol.isReady()) continue;
+            QString label = vol.rootPath();
+            if (!vol.name().isEmpty()) label += " (" + vol.name() + ")";
+            auto* it = new QTreeWidgetItem(pc);
+            it->setText(0, label);
+            it->setIcon(0, driveIcon);
+            it->setData(0, kRoleKind, "folder");
+            it->setData(0, kRolePath, vol.rootPath());
+            it->setToolTip(0, vol.rootPath());
+        }
+    });
 }
 
 } // namespace catorar::ui

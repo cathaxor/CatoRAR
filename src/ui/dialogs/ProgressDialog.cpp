@@ -26,7 +26,7 @@ QString fmtDuration(double sec) {
 ProgressDialog::ProgressDialog(OperationTask* task, QWidget* parent)
     : QDialog(parent), task_(task) {
     setWindowTitle(task->title() + " — CatoRAR");
-    setMinimumWidth(520);
+    setMinimumWidth(440);
     setModal(false);
 
     auto* root = new QVBoxLayout(this);

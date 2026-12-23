@@ -61,11 +61,11 @@ struct AppSettings {
     std::string accentColorHex = "#7C5CFC";
     bool useSystemAccentColor = false;
     bool enableMicaBackdrop = true;
-    int fontSizePt = 10;
-    UiDensity density = UiDensity::Normal;
-    int toolbarIconSize = 20;
+    int fontSizePt = 9;
+    UiDensity density = UiDensity::Compact;
+    int toolbarIconSize = 16;
     bool showSidebar = true;
-    bool showPreviewPanel = true;
+    bool showPreviewPanel = false;
     bool enableAnimations = true;
     BrowserViewMode defaultViewMode = BrowserViewMode::Details;
     std::string language = "en"; // "en" or "bn"

@@ -24,7 +24,7 @@ CreateArchiveDialog::CreateArchiveDialog(const QStringList& inputPaths,
       settings_(settings),
       inputPaths_(inputPaths) {
     setWindowTitle("Create Archive — CatoRAR");
-    setMinimumWidth(620);
+    setMinimumWidth(520);
 
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);

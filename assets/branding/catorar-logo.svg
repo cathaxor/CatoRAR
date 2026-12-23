@@ -1,51 +1,79 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1E1B4B"/>
-      <stop offset="100%" stop-color="#0F172A"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1842"/>
+      <stop offset="55%" stop-color="#131028"/>
+      <stop offset="100%" stop-color="#0B0A16"/>
     </linearGradient>
-    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#9B7BFF"/>
-      <stop offset="100%" stop-color="#6D4AFF"/>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C4B5FD" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#7C5CFC" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#4C1D95" stop-opacity="0.7"/>
     </linearGradient>
-    <linearGradient id="boxTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#312E81"/>
-      <stop offset="100%" stop-color="#1E1B4B"/>
+    <linearGradient id="catGrad" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="50%" stop-color="#7C5CFC"/>
+      <stop offset="100%" stop-color="#5B35E5"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#27204D"/>
+      <stop offset="100%" stop-color="#171330"/>
+    </linearGradient>
+    <linearGradient id="zipGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="100%" stop-color="#C4B5FD"/>
+    </linearGradient>
+    <linearGradient id="eyeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DDD6FE"/>
     </linearGradient>
   </defs>
-  <!-- Rounded Squircle Base -->
-  <rect x="12" y="12" width="232" height="232" rx="52" fill="url(#bgGrad)" stroke="#7C5CFC" stroke-width="6"/>
-  <!-- Cat Ears rising cleanly from the geometric archive box -->
-  <path d="M58 98 L58 50 C58 43 66 39 72 44 L106 76 Z" fill="url(#accentGrad)"/>
-  <path d="M198 98 L198 50 C198 43 190 39 184 44 L150 76 Z" fill="url(#accentGrad)"/>
-  <!-- Inner ear detail -->
-  <path d="M68 88 L68 61 L92 80 Z" fill="#1E1B4B" opacity="0.55"/>
-  <path d="M188 88 L188 61 L164 80 Z" fill="#1E1B4B" opacity="0.55"/>
-  <!-- Geometric Archive Box Body -->
-  <rect x="48" y="84" width="160" height="124" rx="22" fill="#181C2A" stroke="url(#accentGrad)" stroke-width="8"/>
-  <!-- Box Lid Flap -->
-  <path d="M48 118 L208 118 L208 106 C208 94 198 84 186 84 L70 84 C58 84 48 94 48 106 Z" fill="url(#boxTop)"/>
-  <line x1="48" y1="118" x2="208" y2="118" stroke="#7C5CFC" stroke-width="5"/>
-  <!-- Vertical Zipper Track (Archive Motif) -->
-  <rect x="118" y="84" width="20" height="124" fill="#101218"/>
-  <!-- Zipper Teeth -->
-  <rect x="120" y="92" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <rect x="129" y="100" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <rect x="120" y="108" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <rect x="129" y="116" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <rect x="120" y="124" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <rect x="129" y="132" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <rect x="120" y="140" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <rect x="129" y="148" width="7" height="6" rx="2" fill="#A78BFA"/>
-  <!-- Zipper Pull Tab (Minimal Cat Nose/Clasp) -->
-  <rect x="112" y="156" width="32" height="34" rx="10" fill="url(#accentGrad)"/>
-  <circle cx="128" cy="175" r="5" fill="#101218"/>
-  <!-- Minimalist Cat Eyes on the Archive Box -->
-  <rect x="74" y="140" width="22" height="10" rx="5" fill="#F5F7FF"/>
-  <rect x="160" y="140" width="22" height="10" rx="5" fill="#F5F7FF"/>
-  <!-- Subtle Whisker Accents -->
-  <line x1="66" y1="168" x2="94" y2="168" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
-  <line x1="72" y1="180" x2="94" y2="177" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
-  <line x1="162" y1="168" x2="190" y2="168" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
-  <line x1="162" y1="177" x2="184" y2="180" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Crisp Rounded Squircle Base (transparent corners outside) -->
+  <rect x="10" y="10" width="236" height="236" rx="56" fill="url(#bg)" stroke="url(#rim)" stroke-width="5"/>
+
+  <!-- Subtle top ambient sheen -->
+  <path d="M66 15 H190 C216 15 236 33 240 58 C206 42 166 36 128 36 C90 36 50 42 16 58 C20 33 40 15 66 15 Z"
+        fill="#A78BFA" opacity="0.10"/>
+
+  <!-- Geometric Cat Ears seamlessly rising from the archive vault -->
+  <path d="M56 106 L56 54 C56 44 67 39 75 45 L112 78 Z" fill="url(#catGrad)"/>
+  <path d="M200 106 L200 54 C200 44 189 39 181 45 L144 78 Z" fill="url(#catGrad)"/>
+  <!-- Inner ear facets -->
+  <path d="M68 92 L68 65 L94 82 Z" fill="#171330" opacity="0.65"/>
+  <path d="M188 92 L188 65 L162 82 Z" fill="#171330" opacity="0.65"/>
+
+  <!-- Sleek Archive Box Body -->
+  <rect x="46" y="82" width="164" height="128" rx="28" fill="url(#bodyGrad)" stroke="url(#catGrad)" stroke-width="7"/>
+
+  <!-- Top Lid Seam -->
+  <path d="M50 115 H206" stroke="#7C5CFC" stroke-width="4" opacity="0.65"/>
+  <path d="M50 110 C50 96 60 86 74 86 H182 C196 86 206 96 206 110 V114 H50 Z" fill="#7C5CFC" opacity="0.18"/>
+
+  <!-- Center Archive Zipper Channel -->
+  <rect x="119" y="86" width="18" height="120" rx="4" fill="#0F0C20"/>
+
+  <!-- Minimalist Alternating Zipper Teeth -->
+  <rect x="121" y="92"  width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
+  <rect x="128.5" y="100" width="6.5" height="5.5" rx="1.8" fill="#C4B5FD"/>
+  <rect x="121" y="108" width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
+  <rect x="128.5" y="116" width="6.5" height="5.5" rx="1.8" fill="#C4B5FD"/>
+  <rect x="121" y="124" width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
+  <rect x="128.5" y="132" width="6.5" height="5.5" rx="1.8" fill="#C4B5FD"/>
+  <rect x="121" y="140" width="6.5" height="5.5" rx="1.8" fill="#A78BFA"/>
+
+  <!-- Precision Zipper Clasp / Pull Tab -->
+  <rect x="114" y="148" width="28" height="38" rx="11" fill="url(#zipGrad)"/>
+  <rect x="122" y="167" width="12" height="11" rx="4.5" fill="#171330"/>
+  <rect x="123" y="153" width="10" height="4" rx="2" fill="#7C5CFC"/>
+
+  <!-- Sharp Minimalist Cat Eyes -->
+  <rect x="70" y="138" width="28" height="12" rx="6" fill="url(#eyeGrad)"/>
+  <rect x="158" y="138" width="28" height="12" rx="6" fill="url(#eyeGrad)"/>
+
+  <!-- Subtle Geometric Whisker Accents -->
+  <line x1="64" y1="168" x2="94" y2="168" stroke="#8B7EC8" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+  <line x1="72" y1="181" x2="94" y2="178" stroke="#8B7EC8" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  <line x1="162" y1="168" x2="192" y2="168" stroke="#8B7EC8" stroke-width="4.5" stroke-linecap="round" opacity="0.7"/>
+  <line x1="162" y1="178" x2="184" y2="181" stroke="#8B7EC8" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
 </svg>

@@ -53,6 +53,7 @@ const DisplayEntry* ArchiveListModel::entryAt(int row) const {
 void ArchiveListModel::rebuildVisibleRows() {
     beginResetModel();
     visible_.clear();
+    visible_.reserve(std::min<size_t>(allEntries_.size() + 1, 2048));
 
     if (!currentFolder_.isEmpty()) {
         DisplayEntry up;
@@ -183,10 +184,16 @@ QVariant ArchiveListModel::data(const QModelIndex& index, int role) const {
 
     if (role == Qt::DecorationRole && index.column() == ColName) {
         const auto& pal = ThemeManager::currentPalette();
-        if (e.isParentLink) return ThemeManager::icon("up", pal.textSecondary, 18);
-        if (e.isDirectory) return ThemeManager::icon("folder", pal.accent, 18);
-        if (e.isEncrypted) return ThemeManager::icon("lock", pal.warning, 18);
-        return iconProvider_.icon(QFileInfo(e.name));
+        if (e.isParentLink) return ThemeManager::icon("up", pal.textSecondary, 15);
+        if (e.isDirectory) return ThemeManager::icon("folder", pal.accent, 15);
+        if (e.isEncrypted) return ThemeManager::icon("lock", pal.warning, 15);
+        const int dot = e.name.lastIndexOf('.');
+        const QString extKey = (dot > 0) ? e.name.mid(dot + 1).toLower() : QStringLiteral("__none__");
+        auto it = extIconCache_.constFind(extKey);
+        if (it != extIconCache_.constEnd()) return *it;
+        const QIcon ic = iconProvider_.icon(QFileInfo(dot > 0 ? (QStringLiteral("f.") + extKey) : QStringLiteral("file")));
+        extIconCache_.insert(extKey, ic);
+        return ic;
     }
 
     if (role == Qt::TextAlignmentRole) {

@@ -20,7 +20,7 @@ ExtractDialog::ExtractDialog(const QString& archivePath,
                              QWidget* parent)
     : QDialog(parent), archivePath_(archivePath), selectedEntries_(selectedEntries) {
     setWindowTitle("Extract Archive — CatoRAR");
-    setMinimumWidth(540);
+    setMinimumWidth(460);
 
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);

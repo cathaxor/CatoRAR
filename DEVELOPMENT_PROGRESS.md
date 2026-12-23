@@ -24,14 +24,14 @@ Measured via `dist\stage-x64\catorar-cli.exe benchmark` (16 MiB deterministic st
 | Deflate / zlib (Level 6) | 1 | **124 MB/s** | **1,067 MB/s** | 31.5% |
 | LZMA2 / XZ (Level 3) | 16 | **35 MB/s** | **103 MB/s** | 30.5% |
 
-- **Cold GUI startup (`CatoRAR.exe --smoke-test`)**: `2,038 ms` total including the built-in `1,200 ms` visible hold (`~838 ms` startup to interactive window).
+- **GUI startup & memory (`v1.0.1`, compact LTCG Release)**: `178 ms` to first interactive window, `16.4 MB` private memory (`46 MB` working set); `CatoRAR.exe --smoke-test` exits `0`.
 
-## Verified Release Artifact Checksums
+## Verified Release Artifact Checksums (`v1.0.1`)
 
 | Artifact | Size (Bytes) | SHA-256 |
 |---|---:|---|
-| `dist\stage-x64\CatoRAR.exe` | `1,080,832` | `44D565C5679DD6115E3CE82F9A547E72E76B6F5D72E6AB1F868DE59009BF0E26` |
-| `dist\stage-x64\catorar-cli.exe` | `471,040` | `76C0F9BFDF13B8C037B2721004198D044C9C951A1C36D383D836755722077F55` |
-| `dist\stage-x64\CatoRARShellExt.dll` | `49,152` | `D19C679C56170764A6230AEA7345C589192E50C8613B5362430A300DE95F93D8` |
-| `dist\CatoRAR-Setup-x64.exe` | `12,232,747` | `0DE675D1F4C8597B9BB149202803CF76EA2AF67FDF6EA10456B996CDE80DF2D0` |
-| `dist\CatoRAR-Portable-x64.zip` | `14,519,094` | `BA93DFF85C11D311C1AFD16535267F293C72B1A9255BF31F4B5B907F410940DE` |
+| `dist\stage-x64\CatoRAR.exe` | `1,125,888` | `853B0DA825C9E84AB6A4F494283790A668DC94D95356110DC4E9E4E5DF751242` |
+| `dist\stage-x64\catorar-cli.exe` | `460,800` | `0687B2D11C34C5EC5BFDB0400FE0CC687E4C35E5F206BAF412E195938749783B` |
+| `dist\stage-x64\CatoRARShellExt.dll` | `47,104` | `D900BE3956277530F0BB8DF1269A9EB446591AB46DAAED23756789E4298E85BE` |
+| `dist\CatoRAR-Setup-x64.exe` | `11,436,627` | `57938C0C949B3D313B418E1542FACB2CFF71178DC72CDC944A26FFEC73719F23` |
+| `dist\CatoRAR-Portable-x64.zip` | `13,307,787` | `6FC404A7677ECC6162B091885F9D114D45194C2BEA34FCCF02E684B53AC6F018` |

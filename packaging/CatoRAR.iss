@@ -2,7 +2,7 @@
 ; Copyright (c) 2026 CatHaxor (https://cathaxor.com) — MIT License
 
 #define MyAppName "CatoRAR"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "CatHaxor"
 #define MyAppURL "https://cathaxor.com"
 #define MyAppExeName "CatoRAR.exe"

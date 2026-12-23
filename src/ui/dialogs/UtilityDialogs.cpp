@@ -38,7 +38,7 @@ namespace catorar::ui {
 // ============================================================================
 PasswordDialog::PasswordDialog(const QString& archiveName, bool isRetry, QWidget* parent) : QDialog(parent) {
     setWindowTitle("Password Required — CatoRAR");
-    setMinimumWidth(420);
+    setMinimumWidth(360);
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(20, 18, 20, 18);
     root->setSpacing(10);
@@ -96,8 +96,8 @@ ArchiveInfoDialog::ArchiveInfoDialog(const ArchiveInfo& info,
     : QDialog(parent) {
     setObjectName("ArchiveInfoDialog");
     setWindowTitle(tr("Archive Information — CatoRAR"));
-    setMinimumSize(660, 460);
-    resize(800, 620);
+    setMinimumSize(560, 400);
+    resize(640, 480);
 
     const bool hasArchive = !info.filePath.empty();
     const QString archivePath = QDir::toNativeSeparators(QString::fromStdWString(info.filePath.wstring()));
@@ -366,7 +366,7 @@ ArchiveInfoDialog::ArchiveInfoDialog(const ArchiveInfo& info,
 SearchArchiveDialog::SearchArchiveDialog(const std::vector<ArchiveEntry>& entries, QWidget* parent)
     : QDialog(parent), entries_(entries) {
     setWindowTitle("Search Inside Archive — CatoRAR");
-    setMinimumSize(620, 420);
+    setMinimumSize(520, 360);
 
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
@@ -446,7 +446,7 @@ QStringList SearchArchiveDialog::selectedMatchedPaths() const {
 // ============================================================================
 BenchmarkDialog::BenchmarkDialog(QWidget* parent) : QDialog(parent) {
     setWindowTitle("Compression Benchmark — CatoRAR");
-    setMinimumSize(580, 320);
+    setMinimumSize(480, 280);
 
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
@@ -514,7 +514,7 @@ void BenchmarkDialog::runBench() {
 ConvertArchiveDialog::ConvertArchiveDialog(const QString& sourceArchive, bool sevenZipAvailable, QWidget* parent)
     : QDialog(parent) {
     setWindowTitle("Convert Archive — CatoRAR");
-    setMinimumWidth(500);
+    setMinimumWidth(430);
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
     root->setSpacing(10);
@@ -581,7 +581,7 @@ CreateOptions ConvertArchiveDialog::targetOptions() const {
 // ============================================================================
 ChecksumDialog::ChecksumDialog(const QString& filePath, QWidget* parent) : QDialog(parent) {
     setWindowTitle("Calculate Checksum — CatoRAR");
-    setMinimumWidth(560);
+    setMinimumWidth(480);
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 20, 24, 20);
     root->setSpacing(10);
@@ -653,8 +653,8 @@ SettingsDialog::SettingsDialog(const AppSettings& current,
                                QWidget* parent)
     : QDialog(parent), working_(current), engine_(engine), guiExePath_(guiExePath) {
     setWindowTitle("Settings — CatoRAR");
-    setMinimumSize(760, 520);
-    resize(860, 630);
+    setMinimumSize(640, 440);
+    resize(700, 500);
 
     auto* outer = new QVBoxLayout(this);
     outer->setContentsMargins(24, 20, 24, 20);
@@ -664,7 +664,7 @@ SettingsDialog::SettingsDialog(const AppSettings& current,
     auto* body = new QHBoxLayout();
     navList_ = new QListWidget(this);
     navList_->setAccessibleName(tr("Settings categories"));
-    navList_->setMinimumWidth(158);
+    navList_->setMinimumWidth(132);
     navList_->setMaximumWidth(220);
     navList_->addItems({"Appearance", "Compression", "Extraction", "Integration", "Advanced", "About"});
     body->addWidget(navList_);

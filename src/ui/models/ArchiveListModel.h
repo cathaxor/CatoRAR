@@ -4,6 +4,8 @@
 
 #include <QAbstractTableModel>
 #include <QFileIconProvider>
+#include <QHash>
+#include <QIcon>
 #include <QString>
 #include <vector>
 
@@ -67,6 +69,7 @@ private:
     int sortColumn_ = ColName;
     Qt::SortOrder sortOrder_ = Qt::AscendingOrder;
     mutable QFileIconProvider iconProvider_;
+    mutable QHash<QString, QIcon> extIconCache_;
 };
 
 } // namespace catorar::ui

@@ -29,17 +29,9 @@ bool g_clipboardCut = false;
 BrowserTabWidget::BrowserTabWidget(QWidget* parent) : QWidget(parent) {
     setAcceptDrops(true);
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 6, 0, 0);
+    layout->setContentsMargins(0, 4, 0, 0);
 
     archiveModel_ = new ArchiveListModel(this);
-    fsModel_ = new QFileSystemModel(this);
-    fsModel_->setFilter(QDir::AllEntries | QDir::NoDotAndDotDot);
-    fsModel_->setReadOnly(false);
-
-    fsFilter_ = new QSortFilterProxyModel(this);
-    fsFilter_->setSourceModel(fsModel_);
-    fsFilter_->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    fsFilter_->setRecursiveFilteringEnabled(false);
 
     stack_ = new QStackedWidget(this);
 
@@ -53,6 +45,9 @@ BrowserTabWidget::BrowserTabWidget(QWidget* parent) : QWidget(parent) {
     treeView_->setSelectionBehavior(QAbstractItemView::SelectRows);
     treeView_->setSortingEnabled(true);
     treeView_->setUniformRowHeights(true);
+    treeView_->setIconSize(QSize(15, 15));
+    treeView_->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    treeView_->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     treeView_->setContextMenuPolicy(Qt::CustomContextMenu);
     treeView_->header()->setContextMenuPolicy(Qt::CustomContextMenu);
     treeView_->header()->setToolTip(tr("Right-click to choose columns"));
@@ -64,6 +59,8 @@ BrowserTabWidget::BrowserTabWidget(QWidget* parent) : QWidget(parent) {
     listView_->setResizeMode(QListView::Adjust);
     listView_->setWrapping(true);
     listView_->setUniformItemSizes(true);
+    listView_->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    listView_->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
     listView_->setContextMenuPolicy(Qt::CustomContextMenu);
 
     stack_->addWidget(treeView_);
@@ -77,6 +74,17 @@ BrowserTabWidget::BrowserTabWidget(QWidget* parent) : QWidget(parent) {
     connect(listView_, &QListView::customContextMenuRequested, this, &BrowserTabWidget::showItemContextMenu);
 }
 
+QFileSystemModel* BrowserTabWidget::ensureFsModel() {
+    if (!fsModel_) {
+        fsModel_ = new QFileSystemModel(this);
+        QDir::Filters f = QDir::AllEntries | QDir::NoDotAndDotDot;
+        if (showHidden_) f |= QDir::Hidden | QDir::System;
+        fsModel_->setFilter(f);
+        fsModel_->setReadOnly(false);
+    }
+    return fsModel_;
+}
+
 void BrowserTabWidget::applyModelToViews() {
     if (mode_ == Mode::Archive) {
         const bool firstArchiveView = treeView_->model() != archiveModel_;
@@ -85,24 +93,25 @@ void BrowserTabWidget::applyModelToViews() {
         treeView_->setRootIndex(QModelIndex());
         listView_->setRootIndex(QModelIndex());
         if (firstArchiveView) {
-            treeView_->setColumnWidth(ArchiveListModel::ColName, 220);
-            treeView_->setColumnWidth(ArchiveListModel::ColSize, 76);
-            treeView_->setColumnWidth(ArchiveListModel::ColPacked, 78);
-            treeView_->setColumnWidth(ArchiveListModel::ColRatio, 60);
-            treeView_->setColumnWidth(ArchiveListModel::ColType, 100);
-            treeView_->setColumnWidth(ArchiveListModel::ColModified, 140);
+            treeView_->setColumnWidth(ArchiveListModel::ColName, 200);
+            treeView_->setColumnWidth(ArchiveListModel::ColSize, 68);
+            treeView_->setColumnWidth(ArchiveListModel::ColPacked, 68);
+            treeView_->setColumnWidth(ArchiveListModel::ColRatio, 50);
+            treeView_->setColumnWidth(ArchiveListModel::ColType, 86);
+            treeView_->setColumnWidth(ArchiveListModel::ColModified, 120);
             treeView_->setColumnHidden(ArchiveListModel::ColCrc, true);
             treeView_->setColumnHidden(ArchiveListModel::ColMethod, true);
         }
     } else {
-        treeView_->setModel(fsModel_);
-        listView_->setModel(fsModel_);
-        const QModelIndex rootIdx = fsModel_->setRootPath(localDir_);
+        auto* fs = ensureFsModel();
+        treeView_->setModel(fs);
+        listView_->setModel(fs);
+        const QModelIndex rootIdx = fs->setRootPath(localDir_);
         treeView_->setRootIndex(rootIdx);
         listView_->setRootIndex(rootIdx);
-        treeView_->setColumnWidth(0, 320);
-        treeView_->setColumnWidth(1, 100);
-        treeView_->setColumnWidth(2, 120);
+        treeView_->setColumnWidth(0, 260);
+        treeView_->setColumnWidth(1, 86);
+        treeView_->setColumnWidth(2, 100);
     }
 
     if (treeView_->selectionModel()) {
@@ -163,20 +172,20 @@ void BrowserTabWidget::setViewMode(BrowserViewMode vm) {
         stack_->setCurrentWidget(listView_);
         if (vm == BrowserViewMode::List) {
             listView_->setViewMode(QListView::ListMode);
-            listView_->setIconSize(QSize(20, 20));
+            listView_->setIconSize(QSize(16, 16));
             listView_->setGridSize(QSize());
         } else if (vm == BrowserViewMode::SmallIcons) {
             listView_->setViewMode(QListView::IconMode);
-            listView_->setIconSize(QSize(28, 28));
-            listView_->setGridSize(QSize(96, 66));
+            listView_->setIconSize(QSize(24, 24));
+            listView_->setGridSize(QSize(84, 56));
         } else if (vm == BrowserViewMode::LargeIcons) {
             listView_->setViewMode(QListView::IconMode);
-            listView_->setIconSize(QSize(56, 56));
-            listView_->setGridSize(QSize(118, 96));
+            listView_->setIconSize(QSize(44, 44));
+            listView_->setGridSize(QSize(98, 78));
         } else if (vm == BrowserViewMode::Grid) {
             listView_->setViewMode(QListView::IconMode);
-            listView_->setIconSize(QSize(40, 40));
-            listView_->setGridSize(QSize(140, 82));
+            listView_->setIconSize(QSize(32, 32));
+            listView_->setGridSize(QSize(118, 68));
         }
     }
     if (changed) ThemeManager::reveal(stack_->currentWidget());
@@ -185,7 +194,7 @@ void BrowserTabWidget::setViewMode(BrowserViewMode vm) {
 void BrowserTabWidget::setFilterText(const QString& filter) {
     if (mode_ == Mode::Archive) {
         archiveModel_->setFilterText(filter);
-    } else {
+    } else if (fsModel_) {
         if (filter.trimmed().isEmpty()) {
             fsModel_->setNameFilters({});
             fsModel_->setNameFilterDisables(true);
@@ -198,6 +207,7 @@ void BrowserTabWidget::setFilterText(const QString& filter) {
 
 void BrowserTabWidget::setShowHiddenFiles(bool show) {
     showHidden_ = show;
+    if (!fsModel_) return;
     QDir::Filters f = QDir::AllEntries | QDir::NoDotAndDotDot;
     if (showHidden_) f |= QDir::Hidden | QDir::System;
     fsModel_->setFilter(f);
@@ -262,7 +272,7 @@ void BrowserTabWidget::goUp() {
 
 void BrowserTabWidget::refresh() {
     if (mode_ == Mode::LocalFolder) {
-        fsModel_->setRootPath(localDir_);
+        if (fsModel_) fsModel_->setRootPath(localDir_);
     } else {
         archiveModel_->setCurrentFolder(archiveModel_->currentFolder());
     }

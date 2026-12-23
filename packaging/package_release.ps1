@@ -25,9 +25,23 @@ Copy-Item (Join-Path $relDir 'translations\*.qm') "$stageDir\translations\" -For
 Copy-Item (Join-Path $root 'LICENSE') $stageDir -Force
 Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.md') $stageDir -Force
 
-Write-Output "=== 2. Deploying Qt 6 runtime with windeployqt ==="
-& $windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw (Join-Path $stageDir 'CatoRAR.exe')
+Write-Output "=== 2. Deploying Qt 6 runtime with windeployqt (lean footprint) ==="
+& $windeployqt --release --no-translations --no-system-d3d-compiler --no-opengl-sw --no-network (Join-Path $stageDir 'CatoRAR.exe')
 if ($LASTEXITCODE -ne 0) { throw "windeployqt failed ($LASTEXITCODE)" }
+# Trim unused Qt runtime plugins that CatoRAR never loads (no network/touch/legacy TIFF/ICNS/TGA/WBMP)
+foreach ($unused in @(
+    'Qt6Network.dll',
+    'tls',
+    'networkinformation',
+    'generic',
+    'imageformats\qtiff.dll',
+    'imageformats\qicns.dll',
+    'imageformats\qtga.dll',
+    'imageformats\qwbmp.dll'
+)) {
+    $uPath = Join-Path $stageDir $unused
+    if (Test-Path $uPath) { Remove-Item $uPath -Recurse -Force }
+}
 
 Write-Output "=== 3. Live GUI smoke launch & startup timing ==="
 $sw = [System.Diagnostics.Stopwatch]::StartNew()

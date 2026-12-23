@@ -6,7 +6,6 @@
 
 #include <QFileSystemModel>
 #include <QListView>
-#include <QSortFilterProxyModel>
 #include <QStackedWidget>
 #include <QTreeView>
 #include <QWidget>
@@ -85,6 +84,7 @@ private slots:
 private:
     void pushHistory(const QString& loc);
     void applyModelToViews();
+    QFileSystemModel* ensureFsModel();
 
     Mode mode_ = Mode::LocalFolder;
     BrowserViewMode viewMode_ = BrowserViewMode::Details;
@@ -104,7 +104,6 @@ private:
 
     ArchiveListModel* archiveModel_ = nullptr;
     QFileSystemModel* fsModel_ = nullptr;
-    QSortFilterProxyModel* fsFilter_ = nullptr;
 };
 
 } // namespace catorar::ui

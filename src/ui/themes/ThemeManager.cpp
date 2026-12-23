@@ -3,14 +3,12 @@
 
 #include <QApplication>
 #include <QDialog>
-#include <QEvent>
 #include <QFont>
-#include <QGraphicsOpacityEffect>
+#include <QHash>
 #include <QLabel>
 #include <QPainter>
 #include <QPalette>
 #include <QPixmap>
-#include <QPropertyAnimation>
 #include <QSvgRenderer>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -22,39 +20,17 @@ ThemePalette ThemeManager::current_{};
 
 namespace {
 bool useAnimations = true;
-
-class DialogMotion final : public QObject {
-public:
-    using QObject::QObject;
-
-    bool eventFilter(QObject* watched, QEvent* event) override {
-        if (event->type() == QEvent::Show
-            && QByteArrayView(watched->metaObject()->className()).startsWith("catorar::ui::")) {
-            if (auto* dialog = qobject_cast<QDialog*>(watched)) ThemeManager::reveal(dialog);
-        }
-        return false;
-    }
-};
+QHash<QString, QIcon> g_iconCache;
+QIcon g_logoIcon;
 }
 
 bool ThemeManager::animationsEnabled() {
     return useAnimations && WindowsPlatform::allowsClientAnimations();
 }
 
-void ThemeManager::reveal(QWidget* widget) {
-    if (!widget || !widget->isVisible() || widget->graphicsEffect() || !animationsEnabled()) return;
-    auto* fade = new QGraphicsOpacityEffect(widget);
-    fade->setOpacity(0.68);
-    widget->setGraphicsEffect(fade);
-    auto* animation = new QPropertyAnimation(fade, "opacity", fade);
-    animation->setStartValue(0.68);
-    animation->setEndValue(1.0);
-    animation->setDuration(155);
-    animation->setEasingCurve(QEasingCurve::OutCubic);
-    QObject::connect(animation, &QPropertyAnimation::finished, widget, [widget] {
-        widget->setGraphicsEffect(nullptr);
-    }, Qt::QueuedConnection);
-    animation->start();
+void ThemeManager::reveal(QWidget* /*widget*/) {
+    // Intentionally avoid QGraphicsOpacityEffect offscreen software rasterization
+    // so dialogs, tabs, and panels open instantaneously with zero frame drops.
 }
 
 void ThemeManager::addDialogHeading(QVBoxLayout* layout, const QString& title, const QString& subtitle) {
@@ -111,12 +87,12 @@ ThemePalette ThemeManager::resolvePalette(const AppSettings& settings) {
 }
 
 QString ThemeManager::buildStylesheet(const ThemePalette& p, const AppSettings& settings) {
-    const int padV = (settings.density == UiDensity::Compact) ? 4
-                   : (settings.density == UiDensity::Comfortable ? 9 : 6);
-    const int padH = (settings.density == UiDensity::Compact) ? 8
-                   : (settings.density == UiDensity::Comfortable ? 14 : 11);
-    const int rowH = (settings.density == UiDensity::Compact) ? 24
-                   : (settings.density == UiDensity::Comfortable ? 34 : 28);
+    const int padV = (settings.density == UiDensity::Compact) ? 3
+                   : (settings.density == UiDensity::Comfortable ? 7 : 5);
+    const int padH = (settings.density == UiDensity::Compact) ? 7
+                   : (settings.density == UiDensity::Comfortable ? 12 : 9);
+    const int rowH = (settings.density == UiDensity::Compact) ? 21
+                   : (settings.density == UiDensity::Comfortable ? 30 : 25);
 
     const QString accentRgba18 = QString("rgba(%1,%2,%3,0.18)")
                                      .arg(p.accent.red()).arg(p.accent.green()).arg(p.accent.blue());
@@ -135,7 +111,7 @@ QMainWindow, QDialog {
 QWidget#SidebarContainer, QWidget#NavBarCard, QWidget#PreviewCard, QFrame#DashCard {
     background-color: %6;
     border: 1px solid %5;
-    border-radius: 13px;
+    border-radius: 9px;
 }
 QLabel[typeRole="hero"] {
     font-size: %21pt;
@@ -152,12 +128,12 @@ QLabel[typeRole="section"] {
 QLabel#BrandTitle {
     font-size: %19pt;
     font-weight: 700;
-    padding-right: 10px;
+    padding-right: 6px;
 }
 QFrame#HomeHero {
     background: qlineargradient(x1:0, y1:1, x2:1, y2:0, stop:0 %6, stop:1 %17);
     border: 1px solid %9;
-    border-radius: 18px;
+    border-radius: 12px;
 }
 QListWidget[quietList="true"] {
     background: transparent;
@@ -169,7 +145,7 @@ QScrollArea[workspaceScroll="true"] {
 QFrame#DropZoneCard {
     background-color: %4;
     border: 1px dashed %9;
-    border-radius: 12px;
+    border-radius: 9px;
 }
 QFrame#DropZoneCard:hover, QFrame#DropZoneCard[dragActive="true"] {
     background-color: %15;
@@ -178,12 +154,12 @@ QFrame#DropZoneCard:hover, QFrame#DropZoneCard[dragActive="true"] {
 QMenuBar {
     background-color: %4;
     border-bottom: 1px solid %5;
-    padding: 2px 6px;
+    padding: 1px 4px;
 }
 QMenuBar::item {
     background: transparent;
-    padding: 5px 10px;
-    border-radius: 6px;
+    padding: 3px 8px;
+    border-radius: 5px;
 }
 QMenuBar::item:selected {
     background-color: %8;
@@ -191,12 +167,12 @@ QMenuBar::item:selected {
 QMenu {
     background-color: %6;
     border: 1px solid %9;
-    border-radius: 8px;
-    padding: 5px;
+    border-radius: 7px;
+    padding: 4px;
 }
 QMenu::item {
-    padding: 6px 22px 6px 12px;
-    border-radius: 6px;
+    padding: 4px 18px 4px 10px;
+    border-radius: 5px;
 }
 QMenu::item:selected {
     background-color: %15;
@@ -205,24 +181,24 @@ QMenu::item:selected {
 QMenu::separator {
     height: 1px;
     background: %5;
-    margin: 4px 8px;
+    margin: 3px 6px;
 }
 QToolBar {
     background-color: %6;
     border: none;
     border-bottom: 1px solid %5;
-    spacing: 3px;
-    padding: 8px 14px;
+    spacing: 2px;
+    padding: 4px 8px;
 }
 QToolBar::separator {
     background-color: %5;
     width: 1px;
-    margin: 4px 5px;
+    margin: 3px 4px;
 }
 QToolButton {
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: %10px %11px;
     font-weight: 500;
 }
@@ -240,7 +216,7 @@ QToolButton:disabled {
 QPushButton {
     background-color: %8;
     border: 1px solid %9;
-    border-radius: 8px;
+    border-radius: 6px;
     padding: %10px %13px;
     font-weight: 500;
 }
@@ -280,8 +256,8 @@ QPushButton[danger="true"] {
 QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit {
     background-color: %6;
     border: 1px solid %9;
-    border-radius: 8px;
-    padding: 5px 10px;
+    border-radius: 6px;
+    padding: 3px 8px;
     selection-background-color: %7;
     selection-color: #FFFFFF;
 }
@@ -293,12 +269,12 @@ QPlainTextEdit[codeView="true"] {
 }
 QComboBox::drop-down {
     border: none;
-    width: 24px;
+    width: 20px;
 }
 QComboBox::down-arrow {
     image: url(:/icons/chevron-down.svg);
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
 }
 QTabWidget::pane {
     border: none;
@@ -308,9 +284,9 @@ QTabBar::tab {
     background-color: transparent;
     color: %12;
     border: 1px solid transparent;
-    border-radius: 8px;
-    padding: 7px 12px;
-    margin-right: 4px;
+    border-radius: 6px;
+    padding: 4px 10px;
+    margin-right: 3px;
 }
 QTabBar::tab:selected {
     background-color: %15;
@@ -324,23 +300,24 @@ QTabBar::tab:hover:!selected {
 }
 QTabBar::close-button {
     image: url(:/icons/close.svg);
-    background-color: #514766;
+    background-color: transparent;
     border-radius: 4px;
-    width: 15px;
-    height: 15px;
+    width: 12px;
+    height: 12px;
+    padding: 1px;
 }
 QTabBar::close-button:hover {
-    background-color: %7;
+    background-color: %17;
 }
 QDialog#ArchiveInfoDialog QFrame[infoCard="true"] {
     background-color: %6;
     border: 1px solid %5;
-    border-radius: 12px;
+    border-radius: 9px;
 }
 QDialog#ArchiveInfoDialog QLabel[infoIcon="true"] {
     background-color: %15;
     border: 1px solid %17;
-    border-radius: 10px;
+    border-radius: 8px;
 }
 QDialog#ArchiveInfoDialog QLabel[infoRole="title"] {
     font-size: %18pt;
@@ -361,15 +338,15 @@ QDialog#ArchiveInfoDialog QFrame#ArchiveInfoDivider {
 QTreeView, QTableView, QListView, QListWidget {
     background-color: %6;
     border: 1px solid %5;
-    border-radius: 8px;
+    border-radius: 7px;
     outline: none;
     alternate-background-color: %4;
     gridline-color: %5;
 }
 QTreeView::item, QTableView::item, QListWidget::item {
     min-height: %16px;
-    padding: 2px 6px;
-    border-radius: 5px;
+    padding: 1px 5px;
+    border-radius: 4px;
 }
 QTreeView#FileDetails::item {
     border-radius: 0;
@@ -387,7 +364,7 @@ QHeaderView::section {
     border: none;
     border-right: 1px solid %5;
     border-bottom: 1px solid %5;
-    padding: 6px 10px;
+    padding: 4px 8px;
     font-weight: 600;
 }
 QStatusBar {
@@ -400,29 +377,29 @@ QStatusBar::item {
 }
 QStatusBar QLabel {
     color: %12;
-    padding: 3px 6px;
+    padding: 1px 5px;
 }
 QProgressBar {
     background-color: %8;
     border: 1px solid %9;
-    border-radius: 6px;
+    border-radius: 5px;
     text-align: center;
-    height: 18px;
+    height: 15px;
     color: %2;
 }
 QProgressBar::chunk {
     background-color: %7;
-    border-radius: 5px;
+    border-radius: 4px;
 }
 QScrollBar:vertical {
     background: transparent;
-    width: 10px;
+    width: 8px;
     margin: 2px;
 }
 QScrollBar::handle:vertical {
     background: %9;
-    border-radius: 5px;
-    min-height: 28px;
+    border-radius: 4px;
+    min-height: 24px;
 }
 QScrollBar::handle:vertical:hover {
     background: %12;
@@ -437,13 +414,13 @@ QScrollBar::add-page, QScrollBar::sub-page {
 }
 QScrollBar:horizontal {
     background: transparent;
-    height: 10px;
+    height: 8px;
     margin: 2px;
 }
 QScrollBar::handle:horizontal {
     background: %9;
-    border-radius: 5px;
-    min-width: 28px;
+    border-radius: 4px;
+    min-width: 24px;
 }
 QSplitter::handle {
     background: transparent;
@@ -454,15 +431,15 @@ QSplitter::handle:hover {
 QGroupBox {
     background-color: %4;
     border: 1px solid %5;
-    border-radius: 11px;
-    margin-top: 10px;
-    padding-top: 10px;
+    border-radius: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
     font-weight: 600;
 }
 QGroupBox::title {
     subcontrol-origin: margin;
-    left: 12px;
-    padding: 0 6px;
+    left: 10px;
+    padding: 0 5px;
     color: %12;
 }
 QLabel[secondary="true"] {
@@ -493,15 +470,15 @@ QLabel[badge="error"] {
                       .arg(padV)
                       .arg(padH)
                       .arg(p.textSecondary.name())
-                      .arg(padH + 4)
+                      .arg(padH + 3)
                       .arg(p.accentHover.name())
                       .arg(accentRgba18)
                       .arg(rowH)
                       .arg(accentRgba32)
-                      .arg(settings.fontSizePt + 8)
                       .arg(settings.fontSizePt + 5)
                       .arg(settings.fontSizePt + 2)
-                      .arg(settings.fontSizePt + 19);
+                      .arg(settings.fontSizePt + 1)
+                      .arg(settings.fontSizePt + 8);
     return qss;
 }
 
@@ -510,10 +487,6 @@ void ThemeManager::apply(QApplication* app, QWidget* mainWindow, const AppSettin
     useAnimations = settings.enableAnimations;
 
     if (app) {
-        if (!app->property("catorarDialogMotion").toBool()) {
-            app->installEventFilter(new DialogMotion(app));
-            app->setProperty("catorarDialogMotion", true);
-        }
         QPalette pal;
         pal.setColor(QPalette::Window, current_.bgMain);
         pal.setColor(QPalette::WindowText, current_.textPrimary);
@@ -538,6 +511,11 @@ void ThemeManager::apply(QApplication* app, QWidget* mainWindow, const AppSettin
 }
 
 QIcon ThemeManager::icon(const QString& name, const QColor& tint, int sizePx) {
+    const QString key = QString("%1|%2|%3").arg(name).arg(tint.rgba(), 0, 16).arg(sizePx);
+    if (auto it = g_iconCache.constFind(key); it != g_iconCache.constEnd()) {
+        return *it;
+    }
+
     const QString path = QString(":/icons/%1.svg").arg(name);
     QSvgRenderer renderer(path);
     if (!renderer.isValid()) return QIcon();
@@ -553,11 +531,28 @@ QIcon ThemeManager::icon(const QString& name, const QColor& tint, int sizePx) {
         painter.fillRect(pm.rect(), tint);
     }
     pm.setDevicePixelRatio(2.0);
-    return QIcon(pm);
+    QIcon ic(pm);
+    g_iconCache.insert(key, ic);
+    return ic;
 }
 
 QIcon ThemeManager::logoIcon() {
-    return QIcon(":/branding/catorar-mark.png");
+    if (!g_logoIcon.isNull()) return g_logoIcon;
+    QSvgRenderer renderer(QStringLiteral(":/branding/catorar-logo.svg"));
+    if (renderer.isValid()) {
+        for (int sz : {16, 24, 32, 48, 64, 128}) {
+            const int px = sz * 2;
+            QPixmap pm(px, px);
+            pm.fill(Qt::transparent);
+            QPainter painter(&pm);
+            painter.setRenderHint(QPainter::Antialiasing, true);
+            renderer.render(&painter);
+            painter.end();
+            pm.setDevicePixelRatio(2.0);
+            g_logoIcon.addPixmap(pm);
+        }
+    }
+    return g_logoIcon;
 }
 
 const ThemePalette& ThemeManager::currentPalette() {

@@ -34,29 +34,29 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
     scroll->setWidget(content);
 
     auto* root = new QVBoxLayout(content);
-    root->setContentsMargins(2, 10, 2, 12);
-    root->setSpacing(12);
+    root->setContentsMargins(2, 6, 2, 6);
+    root->setSpacing(8);
 
     auto* heroCard = new QFrame(content);
     heroCard->setObjectName("HomeHero");
     auto* hero = new QHBoxLayout(heroCard);
-    hero->setContentsMargins(24, 22, 20, 22);
-    hero->setSpacing(10);
+    hero->setContentsMargins(16, 12, 16, 12);
+    hero->setSpacing(12);
 
     auto* titleBox = new QVBoxLayout();
-    titleBox->setSpacing(6);
-    auto* title = new QLabel(tr("Your archives"), heroCard);
+    titleBox->setSpacing(4);
+    auto* title = new QLabel(tr("CatoRAR"), heroCard);
     title->setProperty("typeRole", "hero");
     title->setWordWrap(true);
-    auto* subtitle = new QLabel(tr("Browse, compress, and extract files."), heroCard);
+    auto* subtitle = new QLabel(tr("Fast, secure archive management for Windows."), heroCard);
     subtitle->setProperty("secondary", true);
     subtitle->setWordWrap(true);
     titleBox->addWidget(title);
     titleBox->addWidget(subtitle);
-    titleBox->addSpacing(10);
+    titleBox->addSpacing(6);
 
     auto* actionGrid = new QGridLayout();
-    actionGrid->setSpacing(7);
+    actionGrid->setSpacing(6);
     auto* openBtn = new QPushButton(tr("Open Archive"), heroCard);
     openBtn->setProperty("accent", true);
     auto* createBtn = new QPushButton(tr("Create Archive"), heroCard);
@@ -71,10 +71,10 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
     hero->addLayout(titleBox, 1);
 
     auto* logo = new QLabel(heroCard);
-    logo->setPixmap(ThemeManager::logoIcon().pixmap(QSize(132, 132), devicePixelRatioF()));
+    logo->setPixmap(ThemeManager::logoIcon().pixmap(QSize(78, 78), devicePixelRatioF()));
+    logo->setFixedSize(84, 84);
     logo->setAlignment(Qt::AlignCenter);
-    logo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    hero->addWidget(logo, 1);
+    hero->addWidget(logo, 0, Qt::AlignVCenter);
     root->addWidget(heroCard);
 
     connect(openBtn, &QPushButton::clicked, this, &HomeDashboardWidget::openArchiveRequested);
@@ -84,14 +84,14 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
 
     dropCard_ = new QFrame(content);
     dropCard_->setObjectName("DropZoneCard");
-    dropCard_->setMinimumHeight(62);
+    dropCard_->setMinimumHeight(46);
     auto* dl = new QVBoxLayout(dropCard_);
-    dl->setContentsMargins(14, 9, 14, 9);
-    dl->setSpacing(3);
-    auto* dropLabel = new QLabel(tr("Drop an archive to open it"), dropCard_);
+    dl->setContentsMargins(10, 6, 10, 6);
+    dl->setSpacing(2);
+    auto* dropLabel = new QLabel(tr("Drop an archive to open, or drop files to compress"), dropCard_);
     dropLabel->setAlignment(Qt::AlignCenter);
     dropLabel->setProperty("typeRole", "section");
-    auto* dropHint = new QLabel(tr("Drop files or folders to create an archive."), dropCard_);
+    auto* dropHint = new QLabel(tr("Magic-byte format detection • Zip Slip & archive-bomb protected"), dropCard_);
     dropHint->setProperty("secondary", true);
     dropHint->setAlignment(Qt::AlignCenter);
     dropHint->setWordWrap(true);
@@ -100,22 +100,22 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
     root->addWidget(dropCard_);
 
     auto* listsRow = new QHBoxLayout();
-    listsRow->setSpacing(10);
+    listsRow->setSpacing(8);
 
     auto makeListCard = [&](const QString& heading, const QString& emptyText, QListWidget*& listOut, QLabel*& emptyOut) {
         auto* card = new QFrame(content);
         card->setObjectName("DashCard");
         auto* vl = new QVBoxLayout(card);
-        vl->setContentsMargins(16, 14, 16, 14);
-        vl->setSpacing(8);
+        vl->setContentsMargins(11, 9, 11, 9);
+        vl->setSpacing(5);
         auto* h = new QLabel(heading, card);
         h->setProperty("typeRole", "section");
         h->setWordWrap(true);
         vl->addWidget(h);
         listOut = new QListWidget(card);
         listOut->setProperty("quietList", true);
-        listOut->setMinimumHeight(88);
-        listOut->setMaximumHeight(170);
+        listOut->setMinimumHeight(60);
+        listOut->setMaximumHeight(120);
         listOut->setAccessibleName(heading);
         connect(listOut, &QListWidget::itemActivated, this, [this](QListWidgetItem* item) {
             const QString p = item->data(Qt::UserRole).toString();
@@ -123,7 +123,7 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
         });
         vl->addWidget(listOut);
         emptyOut = new QLabel(emptyText, card);
-        emptyOut->setMinimumHeight(88);
+        emptyOut->setMinimumHeight(56);
         emptyOut->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
         emptyOut->setProperty("secondary", true);
         emptyOut->setWordWrap(true);
@@ -138,8 +138,8 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
     auto* fmtCard = new QFrame(content);
     fmtCard->setObjectName("DashCard");
     auto* fl = new QVBoxLayout(fmtCard);
-    fl->setContentsMargins(16, 14, 16, 14);
-    fl->setSpacing(6);
+    fl->setContentsMargins(11, 8, 11, 8);
+    fl->setSpacing(4);
     auto* fh = new QLabel(tr("Supported formats"), fmtCard);
     fh->setProperty("typeRole", "section");
     formatsSummaryLabel_ = new QLabel(fmtCard);

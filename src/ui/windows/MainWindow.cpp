@@ -41,9 +41,9 @@ MainWindow::MainWindow(const QStringList& startupArgs, QWidget* parent)
     Logger::instance().setEnabled(settings_.enableLogging);
     Logger::instance().setLogFile(SettingsStore::defaultSettingsPath().parent_path() / "catorar.log");
 
-    setWindowTitle("CatoRAR — Advanced Windows Archive Manager");
-    resize(1280, 800);
-    setMinimumSize(940, 600);
+    setWindowTitle("CatoRAR");
+    resize(960, 590);
+    setMinimumSize(740, 460);
 
     applyLanguage(QString::fromStdString(settings_.language));
     setupMenus();
@@ -53,7 +53,6 @@ MainWindow::MainWindow(const QStringList& startupArgs, QWidget* parent)
     applyThemeAndIcons();
 
     openHomeTab();
-    sidebar_->refresh(settings_);
     homeWidget_->refresh(settings_, engine_.formatCapabilities());
     updateToolbarAndStatus();
 
@@ -99,8 +98,8 @@ void MainWindow::closeEvent(QCloseEvent* event) {
 void MainWindow::resizeEvent(QResizeEvent* event) {
     QMainWindow::resizeEvent(event);
     if (mainToolBar_) {
-        mainToolBar_->setToolButtonStyle(event->size().width() < 1100 ? Qt::ToolButtonIconOnly
-                                                                    : Qt::ToolButtonTextBesideIcon);
+        mainToolBar_->setToolButtonStyle(event->size().width() < 820 ? Qt::ToolButtonIconOnly
+                                                                     : Qt::ToolButtonTextBesideIcon);
     }
 }
 
@@ -236,7 +235,7 @@ void MainWindow::setupToolbar() {
     mainToolBar_->setIconSize(QSize(settings_.toolbarIconSize, settings_.toolbarIconSize));
 
     auto* brand = new QLabel(mainToolBar_);
-    brand->setPixmap(ThemeManager::logoIcon().pixmap(QSize(30, 30), devicePixelRatioF()));
+    brand->setPixmap(ThemeManager::logoIcon().pixmap(QSize(22, 22), devicePixelRatioF()));
     mainToolBar_->addWidget(brand);
     auto* brandTitle = new QLabel("CatoRAR", mainToolBar_);
     brandTitle->setObjectName("BrandTitle");
@@ -263,22 +262,22 @@ void MainWindow::setupToolbar() {
 void MainWindow::setupWorkspace() {
     auto* central = new QWidget(this);
     auto* rootLayout = new QVBoxLayout(central);
-    rootLayout->setContentsMargins(14, 10, 14, 10);
-    rootLayout->setSpacing(10);
+    rootLayout->setContentsMargins(8, 6, 8, 6);
+    rootLayout->setSpacing(6);
 
     // Address / Breadcrumb / Search bar
     auto* navCard = new QWidget(central);
     navCard->setObjectName("NavBarCard");
     auto* navLayout = new QHBoxLayout(navCard);
-    navLayout->setContentsMargins(9, 7, 9, 7);
-    navLayout->setSpacing(6);
+    navLayout->setContentsMargins(6, 4, 6, 4);
+    navLayout->setSpacing(4);
 
     backBtn_ = new QPushButton(navCard);
     forwardBtn_ = new QPushButton(navCard);
     upBtn_ = new QPushButton(navCard);
     refreshBtn_ = new QPushButton(navCard);
     for (auto* b : {backBtn_, forwardBtn_, upBtn_, refreshBtn_}) {
-        b->setFixedSize(32, 32);
+        b->setFixedSize(26, 26);
         b->setProperty("navControl", true);
     }
     backBtn_->setToolTip("Back");
@@ -292,9 +291,9 @@ void MainWindow::setupWorkspace() {
     addressEdit_->setAccessibleName(tr("Location"));
 
     searchEdit_ = new QLineEdit(navCard);
-    searchEdit_->setPlaceholderText(tr("Filter this tab…"));
+    searchEdit_->setPlaceholderText(tr("Filter…"));
     searchEdit_->setAccessibleName(tr("Filter files"));
-    searchEdit_->setMaximumWidth(240);
+    searchEdit_->setMaximumWidth(185);
     searchEdit_->setClearButtonEnabled(true);
 
     navLayout->addWidget(backBtn_);
@@ -304,7 +303,7 @@ void MainWindow::setupWorkspace() {
     navLayout->addWidget(addressEdit_, 1);
     navLayout->addWidget(searchEdit_);
     newTabBtn_ = new QPushButton(navCard);
-    newTabBtn_->setFixedSize(32, 32);
+    newTabBtn_->setFixedSize(26, 26);
     newTabBtn_->setProperty("navControl", true);
     newTabBtn_->setAccessibleName(tr("New folder tab"));
     newTabBtn_->setToolTip(tr("Open new folder tab (Ctrl+T)"));
@@ -323,7 +322,7 @@ void MainWindow::setupWorkspace() {
 
     // Main horizontal splitter: Sidebar | Tabs | Preview
     mainSplitter_ = new QSplitter(Qt::Horizontal, central);
-    mainSplitter_->setHandleWidth(8);
+    mainSplitter_->setHandleWidth(6);
     mainSplitter_->setChildrenCollapsible(false);
 
     sidebar_ = new NavigationSidebar(mainSplitter_);
@@ -358,7 +357,7 @@ void MainWindow::setupWorkspace() {
     connect(homeWidget_, &HomeDashboardWidget::filesDroppedForArchive, this, &MainWindow::actionCreateArchive);
 
     previewPanel_ = new PreviewPanel(mainSplitter_);
-    previewPanel_->setMinimumWidth(245);
+    previewPanel_->setMinimumWidth(205);
     previewPanel_->hide();
     connect(previewPanel_, &PreviewPanel::openExternalRequested, this, [this] {
         if (lastPreviewPath_.isEmpty()) return;
@@ -390,7 +389,7 @@ void MainWindow::setupWorkspace() {
     mainSplitter_->setStretchFactor(0, 0);
     mainSplitter_->setStretchFactor(1, 1);
     mainSplitter_->setStretchFactor(2, 0);
-    mainSplitter_->setSizes({200, 760, 285});
+    mainSplitter_->setSizes({165, 580, 220});
 
     rootLayout->addWidget(mainSplitter_, 1);
     setCentralWidget(central);
@@ -427,11 +426,11 @@ void MainWindow::applyThemeAndIcons() {
     actInfo_->setIcon(ThemeManager::icon("info", p.textPrimary, sz));
     actThemeToggle_->setIcon(ThemeManager::icon(p.isDark ? "sun" : "moon", p.textPrimary, sz));
 
-    backBtn_->setIcon(ThemeManager::icon("back", p.textPrimary, 16));
-    forwardBtn_->setIcon(ThemeManager::icon("forward", p.textPrimary, 16));
-    upBtn_->setIcon(ThemeManager::icon("up", p.textPrimary, 16));
-    refreshBtn_->setIcon(ThemeManager::icon("refresh", p.textPrimary, 16));
-    newTabBtn_->setIcon(ThemeManager::icon("plus", p.textPrimary, 16));
+    backBtn_->setIcon(ThemeManager::icon("back", p.textPrimary, 14));
+    forwardBtn_->setIcon(ThemeManager::icon("forward", p.textPrimary, 14));
+    upBtn_->setIcon(ThemeManager::icon("up", p.textPrimary, 14));
+    refreshBtn_->setIcon(ThemeManager::icon("refresh", p.textPrimary, 14));
+    newTabBtn_->setIcon(ThemeManager::icon("plus", p.textPrimary, 14));
 
     {
         QSignalBlocker sidebarSignals(actSidebar_);

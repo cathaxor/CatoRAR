@@ -16,7 +16,7 @@ namespace catorar {
 constexpr const char* kAppName = "CatoRAR";
 constexpr const char* kAppDeveloper = "CatHaxor";
 constexpr const char* kAppWebsite = "https://cathaxor.com";
-constexpr const char* kAppVersion = "1.0.0";
+constexpr const char* kAppVersion = "1.0.1";
 
 enum class ArchiveFormat {
     Unknown = 0,

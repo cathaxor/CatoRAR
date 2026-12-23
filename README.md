@@ -49,9 +49,9 @@ Get the latest Windows x64 binaries from the [**GitHub Releases**](https://githu
 
 | Edition | Download | Size | Description |
 |---|---|---:|---|
-| **Windows Installer** | [`CatoRAR-Setup-x64.exe`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.0/CatoRAR-Setup-x64.exe) | 12.2 MB | Guided setup with optional Explorer context menu, non-destructive OpenWith associations, and optional user `PATH` for `catorar-cli.exe` |
-| **Portable Edition** | [`CatoRAR-Portable-x64.zip`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.0/CatoRAR-Portable-x64.zip) | 14.5 MB | Extract and run anywhere — includes `portable.flag` so settings stay local with zero persistent registry writes unless opted in |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.0/SHA256SUMS.txt) | 181 B | Official SHA-256 verification manifest |
+| **Windows Installer** | [`CatoRAR-Setup-x64.exe`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.1/CatoRAR-Setup-x64.exe) | 11.4 MB | Guided setup with optional Explorer context menu, non-destructive OpenWith associations, and optional user `PATH` for `catorar-cli.exe` |
+| **Portable Edition** | [`CatoRAR-Portable-x64.zip`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.1/CatoRAR-Portable-x64.zip) | 13.3 MB | Extract and run anywhere — includes `portable.flag` so settings stay local with zero persistent registry writes unless opted in |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.1/SHA256SUMS.txt) | 181 B | Official SHA-256 verification manifest |
 
 <details>
 <summary>Verify download integrity (PowerShell)</summary>
@@ -61,8 +61,8 @@ Get-FileHash .\CatoRAR-Setup-x64.exe -Algorithm SHA256
 Get-FileHash .\CatoRAR-Portable-x64.zip -Algorithm SHA256
 ```
 
-- `CatoRAR-Setup-x64.exe`: `0de675d1f4c8597b9bb149202803cf76ea2af67fdf6ea10456b996cde80df2d0`
-- `CatoRAR-Portable-x64.zip`: `ba93dff85c11d311c1afd16535267f293c72b1a9255bf31f4b5b907f410940de`
+- `CatoRAR-Setup-x64.exe`: `57938c0c949b3d313b418e1542facb2cff71178dc72cdc944a26ffec73719f23`
+- `CatoRAR-Portable-x64.zip`: `6fc404a7677ecc6162b091885f9d114d45194c2bea34fccf02e684b53ac6f018`
 
 </details>
 
@@ -78,7 +78,7 @@ Get-FileHash .\CatoRAR-Portable-x64.zip -Algorithm SHA256
 <td width="50%" valign="top">
 
 ### Native Fluent-Inspired Desktop UI
-- **Pure C++20 & Qt 6.8.3 Widgets** — native startup (`~838 ms` cold start), low memory footprint, zero Chromium/Electron overhead.
+- **Pure C++20 & Qt 6.8.3 Widgets** — instant startup (`~178 ms` to first interactive window), ultra-low idle RAM (`~16.4 MB` private), zero Chromium/Electron overhead.
 - **Dark, Light & System Themes** with customizable accent colors (`#7C5CFC` default), Windows 11 Mica backdrop (with graceful Windows 10 fallback), HiDPI `PerMonitorV2`, and `longPathAware`.
 - **Browser-Style Multi-Tab Workflow** (`Ctrl+T`, `Ctrl+W`, `Ctrl+Shift+T`, middle-click close, tab duplication) supporting multiple archives and local folders side by side.
 - **5 File Browser Views** (Details, List, Small Icons, Large Icons, Grid), collapsible sidebar, breadcrumb navigation, live filtering, and native Windows system file icons.

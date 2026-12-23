@@ -21,6 +21,7 @@ signals:
 
 private:
     QTreeWidget* tree_ = nullptr;
+    uint64_t refreshGen_ = 0;
 };
 
 } // namespace catorar::ui

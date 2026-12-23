@@ -13,8 +13,8 @@ PreviewPanel::PreviewPanel(QWidget* parent) : QWidget(parent) {
     setObjectName("PreviewCard");
     setAttribute(Qt::WA_StyledBackground);
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(12, 13, 12, 12);
-    layout->setSpacing(9);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setSpacing(6);
     ThemeManager::addDialogHeading(layout, tr("Preview"));
 
     body_ = new QStackedWidget(this);
