@@ -8,6 +8,8 @@
 #include "core/FormatCapabilities.h"
 #include "core/FormatDetector.h"
 #include "core/Hasher.h"
+#include "core/Logger.h"
+#include "platform/windows/WindowsPlatform.h"
 #include "preview/SafePreviewEngine.h"
 #include "security/ExtractionGuard.h"
 #include "settings/AppSettings.h"
@@ -1292,6 +1294,137 @@ Result<std::vector<BenchmarkResult>> ArchiveEngine::runBenchmark(uint32_t thread
         out.push_back(std::move(b));
     }
     return Result<std::vector<BenchmarkResult>>::success(std::move(out));
+}
+
+// ============================================================================
+// Logger -> 100% Rust (`catorar_engine::logger`)
+// ============================================================================
+
+Logger& Logger::instance() {
+    static Logger inst;
+    return inst;
+}
+
+void Logger::setEnabled(bool enabled) {
+    catorar_logger_set_enabled(enabled ? 1 : 0);
+}
+
+void Logger::setMinLevel(LogLevel level) {
+    catorar_logger_set_min_level(static_cast<int>(level));
+}
+
+void Logger::setLogFile(const std::filesystem::path& path) {
+    const std::string utf8 = pathToUtf8(path);
+    catorar_logger_set_file(utf8.c_str());
+}
+
+void Logger::log(LogLevel level, const std::string& category, const std::string& message) {
+    catorar_logger_log(static_cast<int>(level), category.c_str(), message.c_str());
+}
+
+// ============================================================================
+// WindowsPlatform & PowerExecutionGuard -> 100% Rust (`catorar_engine::platform`)
+// ============================================================================
+
+void WindowsPlatform::applyWindowBackdrop(void* hwnd, bool darkMode, bool enableMica) {
+    catorar_platform_apply_window_backdrop(reinterpret_cast<uintptr_t>(hwnd), darkMode ? 1 : 0, enableMica ? 1 : 0);
+}
+
+bool WindowsPlatform::isSystemDarkTheme() {
+    return catorar_platform_is_system_dark_theme() != 0;
+}
+
+bool WindowsPlatform::allowsClientAnimations() {
+    return catorar_platform_allows_client_animations() != 0;
+}
+
+bool WindowsPlatform::isWindows11OrGreater() {
+    return catorar_platform_is_windows11() != 0;
+}
+
+std::string WindowsPlatform::osVersionSummary() {
+    QJsonObject req;
+    req["op"] = "platform_os_summary";
+    auto resp = callRust(nullptr, req);
+    return resp.ok ? fromQ(resp.data.toString()) : "Windows x64";
+}
+
+std::string WindowsPlatform::systemAccentColorHex() {
+    QJsonObject req;
+    req["op"] = "platform_accent_hex";
+    auto resp = callRust(nullptr, req);
+    return resp.ok ? fromQ(resp.data.toString()) : "#7C5CFC";
+}
+
+bool WindowsPlatform::openWithDefaultApp(const std::filesystem::path& path) {
+    QJsonObject req;
+    req["op"] = "platform_open_default_app";
+    req["path"] = toQ(pathToUtf8(path));
+    auto resp = callRust(nullptr, req);
+    return resp.ok && resp.data.toBool();
+}
+
+bool WindowsPlatform::revealInExplorer(const std::filesystem::path& path) {
+    QJsonObject req;
+    req["op"] = "platform_reveal_in_explorer";
+    req["path"] = toQ(pathToUtf8(path));
+    auto resp = callRust(nullptr, req);
+    return resp.ok && resp.data.toBool();
+}
+
+Error WindowsPlatform::applyExplorerContextMenu(const ExplorerMenuToggles& toggles, const std::filesystem::path& guiExePath) {
+    QJsonObject cm;
+    cm["enabled"] = toggles.enabled;
+    cm["open_with_catorar"] = toggles.openWithCatoRAR;
+    cm["add_to_archive"] = toggles.addToArchive;
+    cm["add_to_zip"] = toggles.addToZip;
+    cm["add_to_7z"] = toggles.addTo7z;
+    cm["compress_and_email"] = toggles.compressAndEmail;
+    cm["extract_files"] = toggles.extractFiles;
+    cm["extract_here"] = toggles.extractHere;
+    cm["extract_to_folder"] = toggles.extractToFolder;
+    cm["test_archive"] = toggles.testArchive;
+    cm["calculate_checksum"] = toggles.calculateChecksum;
+
+    QJsonObject req;
+    req["op"] = "platform_apply_context_menu";
+    req["toggles"] = cm;
+    req["gui_exe_path"] = toQ(pathToUtf8(guiExePath));
+    auto resp = callRust(nullptr, req);
+    return resp.ok ? Error::success() : resp.error;
+}
+
+Error WindowsPlatform::removeExplorerContextMenu() {
+    QJsonObject req;
+    req["op"] = "platform_remove_context_menu";
+    auto resp = callRust(nullptr, req);
+    return resp.ok ? Error::success() : resp.error;
+}
+
+Error WindowsPlatform::registerUserFileAssociations(const std::vector<std::string>& extensions, const std::filesystem::path& guiExePath) {
+    QJsonArray arr;
+    for (const auto& e : extensions) arr.append(toQ(e));
+    QJsonObject req;
+    req["op"] = "platform_register_associations";
+    req["extensions"] = arr;
+    req["gui_exe_path"] = toQ(pathToUtf8(guiExePath));
+    auto resp = callRust(nullptr, req);
+    return resp.ok ? Error::success() : resp.error;
+}
+
+Error WindowsPlatform::unregisterUserFileAssociations() {
+    QJsonObject req;
+    req["op"] = "platform_unregister_associations";
+    auto resp = callRust(nullptr, req);
+    return resp.ok ? Error::success() : resp.error;
+}
+
+PowerExecutionGuard::PowerExecutionGuard() {
+    catorar_platform_set_power_execution_active(1);
+}
+
+PowerExecutionGuard::~PowerExecutionGuard() {
+    catorar_platform_set_power_execution_active(0);
 }
 
 } // namespace catorar

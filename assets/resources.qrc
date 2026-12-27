@@ -1,6 +1,9 @@
 <RCC>
   <qresource prefix="/branding">
-    <file alias="catorar-logo.svg">branding/catorar-logo.svg</file>
+    <file alias="catorar-32.png">branding/catorar-32.png</file>
+    <file alias="catorar-64.png">branding/catorar-64.png</file>
+    <file alias="catorar-128.png">branding/catorar-128.png</file>
+    <file alias="catorar-256.png">branding/catorar-256.png</file>
   </qresource>
   <qresource prefix="/icons">
     <file alias="add.svg">icons/add.svg</file>

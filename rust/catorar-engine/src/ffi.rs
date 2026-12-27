@@ -5,9 +5,11 @@ use crate::capabilities::all_capabilities;
 use crate::detector::{detect_buffer, detect_file, find_volume_siblings, infer_creation_format_from_path, is_likely_archive};
 use crate::engine::ArchiveEngine;
 use crate::hasher;
+use crate::logger::{self, LogLevel};
+use crate::platform;
 use crate::preview;
 use crate::security::ExtractionGuard;
-use crate::settings::{self, AppSettings};
+use crate::settings::{self, AppSettings, ExplorerMenuToggles};
 use crate::types::{
     ArchiveEntry, CreateOptions, EngineError, ExtractOptions, OperationControl, OverwriteDecision,
     SecurityLimits,
@@ -147,6 +149,51 @@ pub extern "C" fn catorar_control_is_paused(ctrl: *const OperationControl) -> i3
 #[no_mangle]
 pub extern "C" fn catorar_harden_dll_search_order() {
     ExtractionGuard::harden_process_dll_search_order();
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_platform_apply_window_backdrop(hwnd: usize, dark_mode: i32, enable_mica: i32) {
+    platform::apply_window_backdrop(hwnd, dark_mode != 0, enable_mica != 0);
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_platform_is_system_dark_theme() -> i32 {
+    if platform::is_system_dark_theme() { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_platform_allows_client_animations() -> i32 {
+    if platform::allows_client_animations() { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_platform_is_windows11() -> i32 {
+    if platform::is_windows_11_or_greater() { 1 } else { 0 }
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_platform_set_power_execution_active(active: i32) {
+    platform::set_power_execution_active(active != 0);
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_logger_set_enabled(enabled: i32) {
+    logger::set_enabled(enabled != 0);
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_logger_set_min_level(level: i32) {
+    logger::set_min_level(LogLevel::from_i32(level));
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_logger_set_file(path: *const c_char) {
+    logger::set_log_file(Path::new(c_str_to_str(path)));
+}
+
+#[no_mangle]
+pub extern "C" fn catorar_logger_log(level: i32, category: *const c_char, message: *const c_char) {
+    logger::log(LogLevel::from_i32(level), c_str_to_str(category), c_str_to_str(message));
 }
 
 #[no_mangle]
@@ -322,6 +369,28 @@ enum RpcRequest {
     GeneratePassword { length: usize, include_symbols: bool },
     #[serde(rename = "evaluate_password")]
     EvaluatePassword { password: String },
+    #[serde(rename = "platform_os_summary")]
+    PlatformOsSummary,
+    #[serde(rename = "platform_accent_hex")]
+    PlatformAccentHex,
+    #[serde(rename = "platform_open_default_app")]
+    PlatformOpenDefaultApp { path: String },
+    #[serde(rename = "platform_reveal_in_explorer")]
+    PlatformRevealInExplorer { path: String },
+    #[serde(rename = "platform_apply_context_menu")]
+    PlatformApplyContextMenu {
+        toggles: ExplorerMenuToggles,
+        gui_exe_path: String,
+    },
+    #[serde(rename = "platform_remove_context_menu")]
+    PlatformRemoveContextMenu,
+    #[serde(rename = "platform_register_associations")]
+    PlatformRegisterAssociations {
+        extensions: Vec<String>,
+        gui_exe_path: String,
+    },
+    #[serde(rename = "platform_unregister_associations")]
+    PlatformUnregisterAssociations,
 }
 
 #[no_mangle]
@@ -569,6 +638,36 @@ pub extern "C" fn catorar_call_json(
         RpcRequest::EvaluatePassword { password } => {
             let (score, label) = settings::evaluate_password_strength(&password);
             to_c_json(Ok(serde_json::json!({ "score": score, "label": label })))
+        }
+        RpcRequest::PlatformOsSummary => to_c_json(Ok(platform::os_version_summary())),
+        RpcRequest::PlatformAccentHex => to_c_json(Ok(platform::system_accent_color_hex())),
+        RpcRequest::PlatformOpenDefaultApp { path } => {
+            to_c_json(Ok(platform::open_with_default_app(Path::new(&path))))
+        }
+        RpcRequest::PlatformRevealInExplorer { path } => {
+            to_c_json(Ok(platform::reveal_in_explorer(Path::new(&path))))
+        }
+        RpcRequest::PlatformApplyContextMenu {
+            toggles,
+            gui_exe_path,
+        } => {
+            let err = platform::apply_explorer_context_menu(&toggles, Path::new(&gui_exe_path));
+            if err.ok() { to_c_json(Ok(true)) } else { to_c_json::<bool>(Err(err)) }
+        }
+        RpcRequest::PlatformRemoveContextMenu => {
+            let err = platform::remove_explorer_context_menu();
+            if err.ok() { to_c_json(Ok(true)) } else { to_c_json::<bool>(Err(err)) }
+        }
+        RpcRequest::PlatformRegisterAssociations {
+            extensions,
+            gui_exe_path,
+        } => {
+            let err = platform::register_user_file_associations(&extensions, Path::new(&gui_exe_path));
+            if err.ok() { to_c_json(Ok(true)) } else { to_c_json::<bool>(Err(err)) }
+        }
+        RpcRequest::PlatformUnregisterAssociations => {
+            let err = platform::unregister_user_file_associations();
+            if err.ok() { to_c_json(Ok(true)) } else { to_c_json::<bool>(Err(err)) }
         }
     }
 }

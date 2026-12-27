@@ -7,7 +7,6 @@
 #include <QDropEvent>
 #include <QFileInfo>
 #include <QFrame>
-#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QMimeData>
 #include <QPushButton>
@@ -31,125 +30,137 @@ HomeDashboardWidget::HomeDashboardWidget(QWidget* parent) : QWidget(parent) {
     ThemeManager::enableSmoothScrolling(scroll);
     outer->addWidget(scroll);
 
-    auto* content = new QWidget(scroll);
-    scroll->setWidget(content);
+    auto* canvas = new QWidget(scroll);
+    scroll->setWidget(canvas);
+
+    auto* centerRow = new QHBoxLayout(canvas);
+    centerRow->setContentsMargins(24, 24, 24, 18);
+    centerRow->addStretch(1);
+
+    auto* content = new QWidget(canvas);
+    content->setMaximumWidth(640);
+    content->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    centerRow->addWidget(content, 10);
+    centerRow->addStretch(1);
 
     auto* root = new QVBoxLayout(content);
-    root->setContentsMargins(2, 6, 2, 6);
-    root->setSpacing(8);
+    root->setContentsMargins(0, 4, 0, 0);
+    root->setSpacing(18);
 
+    // 1. Minimal Zen Brand Header
     auto* heroCard = new QFrame(content);
     heroCard->setObjectName("HomeHero");
     auto* hero = new QHBoxLayout(heroCard);
-    hero->setContentsMargins(16, 12, 16, 12);
-    hero->setSpacing(12);
+    hero->setContentsMargins(0, 0, 0, 0);
+    hero->setSpacing(16);
+
+    auto* logo = new QLabel(heroCard);
+    const QPixmap logoPm = QPixmap(QStringLiteral(":/branding/catorar-128.png"))
+                               .scaled(68 * devicePixelRatioF(), 68 * devicePixelRatioF(),
+                                       Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QPixmap hidpiLogo = logoPm;
+    hidpiLogo.setDevicePixelRatio(devicePixelRatioF());
+    logo->setPixmap(hidpiLogo);
+    logo->setFixedSize(70, 70);
+    logo->setAlignment(Qt::AlignCenter);
+    hero->addWidget(logo, 0, Qt::AlignVCenter);
 
     auto* titleBox = new QVBoxLayout();
-    titleBox->setSpacing(4);
+    titleBox->setSpacing(2);
     auto* title = new QLabel(tr("CatoRAR"), heroCard);
     title->setProperty("typeRole", "hero");
-    title->setWordWrap(true);
-    auto* subtitle = new QLabel(tr("Fast, secure archive management for Windows."), heroCard);
+    auto* subtitle = new QLabel(tr("Minimal, memory-safe Rust archive manager for Windows"), heroCard);
     subtitle->setProperty("secondary", true);
     subtitle->setWordWrap(true);
     titleBox->addWidget(title);
     titleBox->addWidget(subtitle);
-    titleBox->addSpacing(6);
-
-    auto* actionGrid = new QGridLayout();
-    actionGrid->setSpacing(6);
-    auto* openBtn = new QPushButton(tr("Open Archive"), heroCard);
-    openBtn->setProperty("accent", true);
-    auto* createBtn = new QPushButton(tr("Create Archive"), heroCard);
-    auto* extractBtn = new QPushButton(tr("Quick Extract"), heroCard);
-    auto* settingsBtn = new QPushButton(tr("Settings"), heroCard);
-    actionGrid->addWidget(openBtn, 0, 0);
-    actionGrid->addWidget(createBtn, 0, 1);
-    actionGrid->addWidget(extractBtn, 1, 0);
-    actionGrid->addWidget(settingsBtn, 1, 1);
-    titleBox->addLayout(actionGrid);
-    titleBox->setAlignment(Qt::AlignVCenter);
     hero->addLayout(titleBox, 1);
-
-    auto* logo = new QLabel(heroCard);
-    logo->setPixmap(ThemeManager::logoIcon().pixmap(QSize(78, 78), devicePixelRatioF()));
-    logo->setFixedSize(84, 84);
-    logo->setAlignment(Qt::AlignCenter);
-    hero->addWidget(logo, 0, Qt::AlignVCenter);
     root->addWidget(heroCard);
+
+    // 2. Single Compact Action Pill Row
+    auto* actionRow = new QHBoxLayout();
+    actionRow->setSpacing(8);
+    auto* openBtn = new QPushButton(tr("Open Archive"), content);
+    openBtn->setProperty("accent", true);
+    openBtn->setProperty("pill", true);
+    auto* createBtn = new QPushButton(tr("Create"), content);
+    createBtn->setProperty("pill", true);
+    auto* extractBtn = new QPushButton(tr("Quick Extract"), content);
+    extractBtn->setProperty("pill", true);
+    auto* settingsBtn = new QPushButton(tr("Settings"), content);
+    settingsBtn->setProperty("pill", true);
+    actionRow->addWidget(openBtn);
+    actionRow->addWidget(createBtn);
+    actionRow->addWidget(extractBtn);
+    actionRow->addWidget(settingsBtn);
+    actionRow->addStretch(1);
+    root->addLayout(actionRow);
 
     connect(openBtn, &QPushButton::clicked, this, &HomeDashboardWidget::openArchiveRequested);
     connect(createBtn, &QPushButton::clicked, this, &HomeDashboardWidget::createArchiveRequested);
     connect(extractBtn, &QPushButton::clicked, this, &HomeDashboardWidget::quickExtractRequested);
     connect(settingsBtn, &QPushButton::clicked, this, &HomeDashboardWidget::openSettingsRequested);
 
+    // 3. Minimal Dashed Drop Strip
     dropCard_ = new QFrame(content);
     dropCard_->setObjectName("DropZoneCard");
-    dropCard_->setMinimumHeight(46);
+    dropCard_->setMinimumHeight(54);
     auto* dl = new QVBoxLayout(dropCard_);
-    dl->setContentsMargins(10, 6, 10, 6);
+    dl->setContentsMargins(14, 10, 14, 10);
     dl->setSpacing(2);
     auto* dropLabel = new QLabel(tr("Drop an archive to open, or drop files to compress"), dropCard_);
     dropLabel->setAlignment(Qt::AlignCenter);
-    dropLabel->setProperty("typeRole", "section");
-    auto* dropHint = new QLabel(tr("Magic-byte format detection • Zip Slip & archive-bomb protected"), dropCard_);
+    auto* dropHint = new QLabel(tr("Signature detection  •  Zip Slip & bomb protection"), dropCard_);
     dropHint->setProperty("secondary", true);
     dropHint->setAlignment(Qt::AlignCenter);
-    dropHint->setWordWrap(true);
     dl->addWidget(dropLabel);
     dl->addWidget(dropHint);
     root->addWidget(dropCard_);
 
+    // 4. Clean Borderless 2-Column Recent & Favorites Lists
     auto* listsRow = new QHBoxLayout();
-    listsRow->setSpacing(8);
+    listsRow->setSpacing(24);
 
-    auto makeListCard = [&](const QString& heading, const QString& emptyText, QListWidget*& listOut, QLabel*& emptyOut) {
+    auto makeSection = [&](const QString& heading, const QString& emptyText, QListWidget*& listOut, QLabel*& emptyOut) {
         auto* card = new QFrame(content);
         card->setObjectName("DashCard");
         auto* vl = new QVBoxLayout(card);
-        vl->setContentsMargins(11, 9, 11, 9);
-        vl->setSpacing(5);
-        auto* h = new QLabel(heading, card);
-        h->setProperty("typeRole", "section");
-        h->setWordWrap(true);
+        vl->setContentsMargins(0, 2, 0, 0);
+        vl->setSpacing(6);
+        auto* h = new QLabel(heading.toUpper(), card);
+        h->setProperty("typeRole", "eyebrow");
         vl->addWidget(h);
         listOut = new QListWidget(card);
         listOut->setProperty("quietList", true);
-        listOut->setMinimumHeight(60);
-        listOut->setMaximumHeight(120);
+        listOut->setMinimumHeight(64);
+        listOut->setMaximumHeight(136);
         listOut->setAccessibleName(heading);
+        ThemeManager::enableSmoothScrolling(listOut);
         connect(listOut, &QListWidget::itemActivated, this, [this](QListWidgetItem* item) {
             const QString p = item->data(Qt::UserRole).toString();
             if (!p.isEmpty()) emit openPathRequested(p);
         });
         vl->addWidget(listOut);
         emptyOut = new QLabel(emptyText, card);
-        emptyOut->setMinimumHeight(56);
-        emptyOut->setAlignment(Qt::AlignVCenter | Qt::AlignLeft);
+        emptyOut->setMinimumHeight(42);
+        emptyOut->setAlignment(Qt::AlignTop | Qt::AlignLeft);
         emptyOut->setProperty("secondary", true);
         emptyOut->setWordWrap(true);
-        vl->addWidget(emptyOut, 1);
+        vl->addWidget(emptyOut);
         listsRow->addWidget(card, 1);
     };
 
-    makeListCard(tr("Recent Archives"), tr("Archives you open will appear here."), recentList_, recentEmpty_);
-    makeListCard(tr("Favorites"), tr("Pin a location from the Favorites menu."), favoritesList_, favoritesEmpty_);
+    makeSection(tr("Recent"), tr("Opened archives will appear here."), recentList_, recentEmpty_);
+    makeSection(tr("Favorites"), tr("Pin folders or archives from Favorites."), favoritesList_, favoritesEmpty_);
     root->addLayout(listsRow);
 
-    auto* fmtCard = new QFrame(content);
-    fmtCard->setObjectName("DashCard");
-    auto* fl = new QVBoxLayout(fmtCard);
-    fl->setContentsMargins(11, 8, 11, 8);
-    fl->setSpacing(4);
-    auto* fh = new QLabel(tr("Supported formats"), fmtCard);
-    fh->setProperty("typeRole", "section");
-    formatsSummaryLabel_ = new QLabel(fmtCard);
+    root->addStretch(1);
+
+    // 5. Quiet Single-Line Format Caption Footer
+    formatsSummaryLabel_ = new QLabel(content);
     formatsSummaryLabel_->setProperty("secondary", true);
     formatsSummaryLabel_->setWordWrap(true);
-    fl->addWidget(fh);
-    fl->addWidget(formatsSummaryLabel_);
-    root->addWidget(fmtCard);
-    root->addStretch(1);
+    root->addWidget(formatsSummaryLabel_);
 }
 
 void HomeDashboardWidget::refresh(const AppSettings& settings, const std::vector<FormatCapability>& capabilities) {
@@ -157,7 +168,7 @@ void HomeDashboardWidget::refresh(const AppSettings& settings, const std::vector
     favoritesList_->clear();
     const auto& palette = ThemeManager::currentPalette();
     auto fillList = [&](QListWidget* list, QLabel* empty, const auto& paths, const QString& iconName) {
-        const QIcon icon = ThemeManager::icon(iconName, palette.textSecondary, 16);
+        const QIcon icon = ThemeManager::icon(iconName, palette.textSecondary, 14);
         for (const auto& path : paths) {
             const QString text = QString::fromStdString(path);
             const QString name = QFileInfo(text).fileName();
@@ -171,13 +182,16 @@ void HomeDashboardWidget::refresh(const AppSettings& settings, const std::vector
     fillList(recentList_, recentEmpty_, settings.recentArchives, "archive");
     fillList(favoritesList_, favoritesEmpty_, settings.favoritePaths, "star");
 
-    QStringList createFmts, readFmts;
+    QStringList createFmts;
+    int openCount = 0;
     for (const auto& c : capabilities) {
         if (c.canCreate) createFmts << QString::fromStdString(c.id).toUpper();
-        if (c.canOpen) readFmts << QString::fromStdString(c.id).toUpper();
+        if (c.canOpen) ++openCount;
     }
     formatsSummaryLabel_->setText(
-        tr("<b>Create:</b> %1<br><b>Open:</b> %2").arg(createFmts.join(", "), readFmts.join(", ")));
+        tr("Create: %1   •   Open & Extract: %2 formats (incl. RAR/RAR5, ISO, CAB, WIM, DMG)")
+            .arg(createFmts.join(" · "))
+            .arg(openCount));
 }
 
 void HomeDashboardWidget::dragEnterEvent(QDragEnterEvent* event) {

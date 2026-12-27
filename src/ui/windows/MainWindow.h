@@ -99,6 +99,7 @@ private:
     QAction* actSidebar_ = nullptr;
     QAction* actPreviewPanel_ = nullptr;
 
+    QWidget* navBar_ = nullptr;
     QPushButton* backBtn_ = nullptr;
     QPushButton* forwardBtn_ = nullptr;
     QPushButton* upBtn_ = nullptr;

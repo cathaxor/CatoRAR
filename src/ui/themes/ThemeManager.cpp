@@ -32,7 +32,7 @@ bool useAnimations = true;
 QHash<QString, QIcon> g_iconCache;
 QIcon g_logoIcon;
 
-// GPU-composited DWM windowOpacity fade-in for dialogs & windows (zero offscreen widget stutter)
+// GPU-composited DWM windowOpacity fade-in for dialogs & windows
 class WindowMotionFilter final : public QObject {
 public:
     using QObject::QObject;
@@ -50,13 +50,13 @@ public:
     }
 };
 
-// Lightweight 60 FPS interpolated mouse-wheel scrolling for scroll areas & item views
+// Lightweight 60 FPS interpolated mouse-wheel scrolling
 class SmoothScrollFilter final : public QObject {
 public:
     explicit SmoothScrollFilter(QAbstractScrollArea* area)
         : QObject(area), area_(area) {
         anim_ = new QVariantAnimation(this);
-        anim_->setDuration(155);
+        anim_->setDuration(150);
         anim_->setEasingCurve(QEasingCurve::OutCubic);
         connect(anim_, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
             if (area_ && area_->verticalScrollBar()) {
@@ -102,15 +102,13 @@ private:
     QPointer<QAbstractScrollArea> area_;
     QVariantAnimation* anim_ = nullptr;
 };
-}
+} // namespace
 
 bool ThemeManager::animationsEnabled() {
     return useAnimations && WindowsPlatform::allowsClientAnimations();
 }
 
-void ThemeManager::reveal(QWidget* /*widget*/) {
-    // Avoid software QGraphicsOpacityEffect on child widgets; use GPU windowOpacity & slide animations instead.
-}
+void ThemeManager::reveal(QWidget* /*widget*/) {}
 
 void ThemeManager::animateWindowOpen(QWidget* window) {
     if (!window || !animationsEnabled()) return;
@@ -120,7 +118,7 @@ void ThemeManager::animateWindowOpen(QWidget* window) {
     auto* anim = new QPropertyAnimation(window, "windowOpacity", window);
     anim->setStartValue(0.0);
     anim->setEndValue(1.0);
-    anim->setDuration(145);
+    anim->setDuration(140);
     anim->setEasingCurve(QEasingCurve::OutCubic);
     QPointer<QWidget> guard(window);
     QObject::connect(anim, &QPropertyAnimation::finished, window, [guard] {
@@ -162,7 +160,7 @@ void ThemeManager::animatePanelVisible(QWidget* panel, bool show, int minW, int 
     anim->setObjectName(QStringLiteral("catorarPanelAnim"));
     anim->setStartValue(startW);
     anim->setEndValue(endW);
-    anim->setDuration(165);
+    anim->setDuration(155);
     anim->setEasingCurve(QEasingCurve::OutCubic);
 
     QPointer<QWidget> guard(panel);
@@ -194,7 +192,7 @@ void ThemeManager::animateProgressBar(QProgressBar* bar, int targetValue) {
     if (!anim) {
         anim = new QVariantAnimation(bar);
         anim->setObjectName(QStringLiteral("catorarBarAnim"));
-        anim->setDuration(120);
+        anim->setDuration(115);
         anim->setEasingCurve(QEasingCurve::OutCubic);
         QPointer<QProgressBar> guard(bar);
         QObject::connect(anim, &QVariantAnimation::valueChanged, bar, [guard](const QVariant& v) {
@@ -234,50 +232,52 @@ ThemePalette ThemeManager::resolvePalette(const AppSettings& settings) {
 
     QColor accent(QString::fromStdString(
         settings.useSystemAccentColor ? WindowsPlatform::systemAccentColorHex() : settings.accentColorHex));
-    if (!accent.isValid()) accent = QColor("#3B82F6");
+    if (!accent.isValid()) accent = QColor("#7C5CFC");
 
     ThemePalette p;
     p.isDark = dark;
     p.accent = accent;
-    p.accentHover = dark ? accent.lighter(115) : accent.darker(108);
+    p.accentHover = dark ? accent.lighter(114) : accent.darker(108);
     p.accentPressed = dark ? accent.darker(115) : accent.darker(120);
     p.success = QColor("#22C55E");
     p.warning = QColor("#F59E0B");
     p.error = QColor("#EF4444");
 
     if (dark) {
-        p.bgMain = QColor("#0B1120");
-        p.bgSidebar = QColor("#0F172A");
-        p.bgSurface = QColor("#152036");
-        p.bgElevated = QColor("#1E2E4C");
-        p.border = QColor("#2C436B");
-        p.borderSubtle = QColor("#1E3050");
-        p.textPrimary = QColor("#F0F6FF");
-        p.textSecondary = QColor("#93AACB");
+        // Ultra-minimal Obsidian Midnight palette harmonized with the Neon Cat emblem
+        p.bgMain = QColor("#0B0D13");
+        p.bgSidebar = QColor("#0E1018");
+        p.bgSurface = QColor("#131621");
+        p.bgElevated = QColor("#1B1F2E");
+        p.border = QColor("#262C3F");
+        p.borderSubtle = QColor("#181C29");
+        p.textPrimary = QColor("#F3F5FC");
+        p.textSecondary = QColor("#8891AA");
     } else {
-        p.bgMain = QColor("#F0F6FE");
-        p.bgSidebar = QColor("#E4EEFC");
+        // Crisp Minimal Daylight palette
+        p.bgMain = QColor("#F8F9FC");
+        p.bgSidebar = QColor("#F1F3F9");
         p.bgSurface = QColor("#FFFFFF");
-        p.bgElevated = QColor("#D8E8FC");
-        p.border = QColor("#B8D2F4");
-        p.borderSubtle = QColor("#CFE1F8");
-        p.textPrimary = QColor("#0E1B33");
-        p.textSecondary = QColor("#4B6384");
+        p.bgElevated = QColor("#EAEFF8");
+        p.border = QColor("#D5DCEA");
+        p.borderSubtle = QColor("#E4E9F3");
+        p.textPrimary = QColor("#111422");
+        p.textSecondary = QColor("#5F6882");
     }
     return p;
 }
 
 QString ThemeManager::buildStylesheet(const ThemePalette& p, const AppSettings& settings) {
-    const int padV = (settings.density == UiDensity::Compact) ? 3
+    const int padV = (settings.density == UiDensity::Compact) ? 4
                    : (settings.density == UiDensity::Comfortable ? 7 : 5);
-    const int padH = (settings.density == UiDensity::Compact) ? 7
-                   : (settings.density == UiDensity::Comfortable ? 12 : 9);
-    const int rowH = (settings.density == UiDensity::Compact) ? 21
-                   : (settings.density == UiDensity::Comfortable ? 30 : 25);
+    const int padH = (settings.density == UiDensity::Compact) ? 8
+                   : (settings.density == UiDensity::Comfortable ? 12 : 10);
+    const int rowH = (settings.density == UiDensity::Compact) ? 24
+                   : (settings.density == UiDensity::Comfortable ? 31 : 27);
 
-    const QString accentRgba18 = QString("rgba(%1,%2,%3,0.18)")
+    const QString accentRgba14 = QString("rgba(%1,%2,%3,0.14)")
                                      .arg(p.accent.red()).arg(p.accent.green()).arg(p.accent.blue());
-    const QString accentRgba32 = QString("rgba(%1,%2,%3,0.32)")
+    const QString accentRgba24 = QString("rgba(%1,%2,%3,0.24)")
                                      .arg(p.accent.red()).arg(p.accent.green()).arg(p.accent.blue());
 
     QString qss = QString(R"(
@@ -289,32 +289,54 @@ QString ThemeManager::buildStylesheet(const ThemePalette& p, const AppSettings& 
 QMainWindow, QDialog {
     background-color: %3;
 }
-QWidget#SidebarContainer, QWidget#NavBarCard, QWidget#PreviewCard, QFrame#DashCard {
-    background-color: %6;
-    border: 1px solid %5;
-    border-radius: 9px;
+QWidget#SidebarContainer {
+    background-color: %4;
+    border: none;
+    border-right: 1px solid %5;
+}
+QWidget#PreviewCard {
+    background-color: %4;
+    border: none;
+    border-left: 1px solid %5;
+}
+QWidget#NavBarCard {
+    background-color: %3;
+    border: none;
+    border-bottom: 1px solid %5;
+}
+QFrame#DashCard {
+    background-color: transparent;
+    border: none;
 }
 QLabel[typeRole="hero"] {
     font-size: %21pt;
     font-weight: 700;
+    letter-spacing: -0.3px;
 }
 QLabel[typeRole="dialogTitle"] {
     font-size: %18pt;
-    font-weight: 700;
+    font-weight: 600;
 }
 QLabel[typeRole="section"] {
     font-size: %20pt;
     font-weight: 600;
 }
+QLabel[typeRole="eyebrow"] {
+    font-size: 8pt;
+    font-weight: 600;
+    color: %12;
+    letter-spacing: 0.6px;
+}
 QLabel#BrandTitle {
     font-size: %19pt;
     font-weight: 700;
+    padding-left: 4px;
     padding-right: 6px;
+    letter-spacing: -0.2px;
 }
 QFrame#HomeHero {
-    background: qlineargradient(x1:0, y1:1, x2:1, y2:0, stop:0 %6, stop:1 %17);
-    border: 1px solid %9;
-    border-radius: 12px;
+    background: transparent;
+    border: none;
 }
 QListWidget[quietList="true"] {
     background: transparent;
@@ -322,37 +344,40 @@ QListWidget[quietList="true"] {
 }
 QScrollArea[workspaceScroll="true"] {
     background: transparent;
+    border: none;
 }
 QFrame#DropZoneCard {
     background-color: %4;
     border: 1px dashed %9;
-    border-radius: 9px;
+    border-radius: 10px;
 }
 QFrame#DropZoneCard:hover, QFrame#DropZoneCard[dragActive="true"] {
     background-color: %15;
     border-color: %7;
 }
 QMenuBar {
-    background-color: %4;
-    border-bottom: 1px solid %5;
-    padding: 1px 4px;
+    background-color: %3;
+    border: none;
+    padding: 2px 6px 0px 6px;
 }
 QMenuBar::item {
     background: transparent;
+    color: %12;
     padding: 3px 8px;
     border-radius: 5px;
 }
 QMenuBar::item:selected {
     background-color: %8;
+    color: %2;
 }
 QMenu {
     background-color: %6;
     border: 1px solid %9;
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 4px;
 }
 QMenu::item {
-    padding: 4px 18px 4px 10px;
+    padding: 5px 20px 5px 10px;
     border-radius: 5px;
 }
 QMenu::item:selected {
@@ -362,19 +387,19 @@ QMenu::item:selected {
 QMenu::separator {
     height: 1px;
     background: %5;
-    margin: 3px 6px;
+    margin: 4px 6px;
 }
 QToolBar {
-    background-color: %6;
+    background-color: %3;
     border: none;
     border-bottom: 1px solid %5;
     spacing: 2px;
-    padding: 4px 8px;
+    padding: 4px 10px 5px 10px;
 }
 QToolBar::separator {
     background-color: %5;
     width: 1px;
-    margin: 3px 4px;
+    margin: 4px 6px;
 }
 QToolButton {
     background: transparent;
@@ -385,24 +410,23 @@ QToolButton {
 }
 QToolButton:hover {
     background-color: %8;
-    border: 1px solid %9;
 }
 QToolButton:pressed, QToolButton:checked {
     background-color: %15;
-    border: 1px solid %7;
+    color: %2;
 }
 QToolButton:disabled {
     color: %12;
 }
 QPushButton {
-    background-color: %8;
+    background-color: %6;
     border: 1px solid %9;
-    border-radius: 6px;
+    border-radius: 7px;
     padding: %10px %13px;
     font-weight: 500;
 }
 QPushButton:hover {
-    background-color: %6;
+    background-color: %8;
     border-color: %7;
 }
 QPushButton:pressed {
@@ -417,7 +441,18 @@ QPushButton:disabled {
     border-color: %5;
 }
 QPushButton[navControl="true"] {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
     padding: 0;
+}
+QPushButton[navControl="true"]:hover {
+    background-color: %8;
+    border-color: transparent;
+}
+QPushButton[pill="true"] {
+    border-radius: 8px;
+    padding: 6px 14px;
 }
 QPushButton[accent="true"] {
     background-color: %7;
@@ -436,9 +471,9 @@ QPushButton[danger="true"] {
 }
 QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit {
     background-color: %6;
-    border: 1px solid %9;
-    border-radius: 6px;
-    padding: 3px 8px;
+    border: 1px solid %5;
+    border-radius: 7px;
+    padding: 4px 9px;
     selection-background-color: %7;
     selection-color: #FFFFFF;
 }
@@ -461,30 +496,34 @@ QTabWidget::pane {
     border: none;
     background: %3;
 }
+QTabWidget#WorkspaceTabs > QTabBar {
+    background: %3;
+    border-bottom: 1px solid %5;
+    padding: 4px 10px 4px 10px;
+}
 QTabBar::tab {
     background-color: transparent;
     color: %12;
     border: 1px solid transparent;
     border-radius: 6px;
     padding: 4px 10px;
-    margin-right: 3px;
+    margin-right: 4px;
 }
 QTabBar::tab:selected {
-    background-color: %15;
+    background-color: %8;
     color: %2;
-    border-color: %7;
     font-weight: 600;
 }
 QTabBar::tab:hover:!selected {
-    background-color: %8;
+    background-color: %6;
     color: %2;
 }
 QTabBar::close-button {
     image: url(:/icons/close.svg);
     background-color: transparent;
     border-radius: 4px;
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     padding: 1px;
 }
 QTabBar::close-button:hover {
@@ -517,20 +556,20 @@ QDialog#ArchiveInfoDialog QFrame#ArchiveInfoDivider {
     background-color: %5;
 }
 QTreeView, QTableView, QListView, QListWidget {
-    background-color: %6;
-    border: 1px solid %5;
-    border-radius: 7px;
+    background-color: %3;
+    border: none;
     outline: none;
     alternate-background-color: %4;
-    gridline-color: %5;
+    gridline-color: transparent;
 }
 QTreeView::item, QTableView::item, QListWidget::item {
     min-height: %16px;
-    padding: 1px 5px;
-    border-radius: 4px;
+    padding: 2px 6px;
+    border-radius: 5px;
 }
 QTreeView#FileDetails::item {
     border-radius: 0;
+    padding: 2px 8px;
 }
 QTreeView::item:selected, QTableView::item:selected, QListWidget::item:selected {
     background-color: %17;
@@ -540,32 +579,32 @@ QTreeView::item:hover:!selected, QTableView::item:hover:!selected, QListWidget::
     background-color: %8;
 }
 QHeaderView::section {
-    background-color: %4;
+    background-color: %3;
     color: %12;
     border: none;
-    border-right: 1px solid %5;
     border-bottom: 1px solid %5;
-    padding: 4px 8px;
+    padding: 5px 8px;
     font-weight: 600;
 }
 QStatusBar {
-    background-color: %6;
+    background-color: %3;
     border-top: 1px solid %5;
     color: %12;
+    padding: 1px 6px;
 }
 QStatusBar::item {
     border: none;
 }
 QStatusBar QLabel {
     color: %12;
-    padding: 1px 5px;
+    padding: 1px 6px;
 }
 QProgressBar {
-    background-color: %8;
-    border: 1px solid %9;
-    border-radius: 5px;
+    background-color: %6;
+    border: none;
+    border-radius: 4px;
     text-align: center;
-    height: 15px;
+    height: 14px;
     color: %2;
 }
 QProgressBar::chunk {
@@ -574,12 +613,12 @@ QProgressBar::chunk {
 }
 QScrollBar:vertical {
     background: transparent;
-    width: 8px;
+    width: 6px;
     margin: 2px;
 }
 QScrollBar::handle:vertical {
     background: %9;
-    border-radius: 4px;
+    border-radius: 3px;
     min-height: 24px;
 }
 QScrollBar::handle:vertical:hover {
@@ -595,12 +634,12 @@ QScrollBar::add-page, QScrollBar::sub-page {
 }
 QScrollBar:horizontal {
     background: transparent;
-    height: 8px;
+    height: 6px;
     margin: 2px;
 }
 QScrollBar::handle:horizontal {
     background: %9;
-    border-radius: 4px;
+    border-radius: 3px;
     min-width: 24px;
 }
 QSplitter::handle {
@@ -651,15 +690,15 @@ QLabel[badge="error"] {
                       .arg(padV)
                       .arg(padH)
                       .arg(p.textSecondary.name())
-                      .arg(padH + 3)
+                      .arg(padH + 4)
                       .arg(p.accentHover.name())
-                      .arg(accentRgba18)
+                      .arg(accentRgba14)
                       .arg(rowH)
-                      .arg(accentRgba32)
+                      .arg(accentRgba24)
                       .arg(settings.fontSizePt + 5)
                       .arg(settings.fontSizePt + 2)
                       .arg(settings.fontSizePt + 1)
-                      .arg(settings.fontSizePt + 8);
+                      .arg(settings.fontSizePt + 9);
     return qss;
 }
 
@@ -675,10 +714,10 @@ void ThemeManager::apply(QApplication* app, QWidget* mainWindow, const AppSettin
         QPalette pal;
         pal.setColor(QPalette::Window, current_.bgMain);
         pal.setColor(QPalette::WindowText, current_.textPrimary);
-        pal.setColor(QPalette::Base, current_.bgSurface);
+        pal.setColor(QPalette::Base, current_.bgMain);
         pal.setColor(QPalette::AlternateBase, current_.bgSidebar);
         pal.setColor(QPalette::Text, current_.textPrimary);
-        pal.setColor(QPalette::Button, current_.bgElevated);
+        pal.setColor(QPalette::Button, current_.bgSurface);
         pal.setColor(QPalette::ButtonText, current_.textPrimary);
         pal.setColor(QPalette::Highlight, current_.accent);
         pal.setColor(QPalette::HighlightedText, Qt::white);
@@ -705,7 +744,7 @@ QIcon ThemeManager::icon(const QString& name, const QColor& tint, int sizePx) {
     QSvgRenderer renderer(path);
     if (!renderer.isValid()) return QIcon();
 
-    const int renderPx = sizePx * 2; // 2x HiDPI crispness
+    const int renderPx = sizePx * 2;
     QPixmap pm(renderPx, renderPx);
     pm.fill(Qt::transparent);
     {
@@ -723,17 +762,9 @@ QIcon ThemeManager::icon(const QString& name, const QColor& tint, int sizePx) {
 
 QIcon ThemeManager::logoIcon() {
     if (!g_logoIcon.isNull()) return g_logoIcon;
-    QSvgRenderer renderer(QStringLiteral(":/branding/catorar-logo.svg"));
-    if (renderer.isValid()) {
-        for (int sz : {16, 24, 32, 48, 64, 128}) {
-            const int px = sz * 2;
-            QPixmap pm(px, px);
-            pm.fill(Qt::transparent);
-            QPainter painter(&pm);
-            painter.setRenderHint(QPainter::Antialiasing, true);
-            renderer.render(&painter);
-            painter.end();
-            pm.setDevicePixelRatio(2.0);
+    for (int sz : {32, 64, 128, 256}) {
+        QPixmap pm(QStringLiteral(":/branding/catorar-%1.png").arg(sz));
+        if (!pm.isNull()) {
             g_logoIcon.addPixmap(pm);
         }
     }

@@ -128,7 +128,7 @@ impl Default for AppSettings {
     fn default() -> Self {
         Self {
             theme_mode: ThemeMode::Dark,
-            accent_color_hex: "#3B82F6".into(),
+            accent_color_hex: "#7C5CFC".into(),
             use_system_accent_color: false,
             enable_mica_backdrop: true,
             font_size_pt: 9,
@@ -289,7 +289,7 @@ pub fn load_settings(path: Option<&Path>) -> AppSettings {
         2 => ThemeMode::System,
         _ => ThemeMode::Dark,
     };
-    s.accent_color_hex = get_str("accentColorHex", "#3B82F6");
+    s.accent_color_hex = get_str("accentColorHex", "#7C5CFC");
     s.use_system_accent_color = get_bool("useSystemAccentColor", false);
     s.enable_mica_backdrop = get_bool("enableMicaBackdrop", true);
     s.font_size_pt = get_i32("fontSizePt", 9).clamp(8, 16);

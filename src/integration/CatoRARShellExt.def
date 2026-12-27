@@ -1,4 +1,0 @@
-LIBRARY CatoRARShellExt
-EXPORTS
-    DllCanUnloadNow     PRIVATE
-    DllGetClassObject   PRIVATE

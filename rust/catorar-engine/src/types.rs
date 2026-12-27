@@ -5,7 +5,7 @@ use std::sync::{Condvar, Mutex};
 pub const APP_NAME: &str = "CatoRAR";
 pub const APP_DEVELOPER: &str = "CatHaxor";
 pub const APP_WEBSITE: &str = "https://cathaxor.com";
-pub const APP_VERSION: &str = "2.0.0";
+pub const APP_VERSION: &str = "2.1.0";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[repr(i32)]

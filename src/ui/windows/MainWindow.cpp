@@ -42,8 +42,8 @@ MainWindow::MainWindow(const QStringList& startupArgs, QWidget* parent)
     Logger::instance().setLogFile(SettingsStore::defaultSettingsPath().parent_path() / "catorar.log");
 
     setWindowTitle("CatoRAR");
-    resize(960, 590);
-    setMinimumSize(740, 460);
+    resize(920, 560);
+    setMinimumSize(720, 440);
 
     applyLanguage(QString::fromStdString(settings_.language));
     setupMenus();
@@ -235,7 +235,13 @@ void MainWindow::setupToolbar() {
     mainToolBar_->setIconSize(QSize(settings_.toolbarIconSize, settings_.toolbarIconSize));
 
     auto* brand = new QLabel(mainToolBar_);
-    brand->setPixmap(ThemeManager::logoIcon().pixmap(QSize(22, 22), devicePixelRatioF()));
+    QPixmap brandPm = QPixmap(QStringLiteral(":/branding/catorar-64.png"))
+                          .scaled(22 * devicePixelRatioF(), 22 * devicePixelRatioF(),
+                                  Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    brandPm.setDevicePixelRatio(devicePixelRatioF());
+    brand->setPixmap(brandPm);
+    brand->setFixedSize(24, 24);
+    brand->setAlignment(Qt::AlignCenter);
     mainToolBar_->addWidget(brand);
     auto* brandTitle = new QLabel("CatoRAR", mainToolBar_);
     brandTitle->setObjectName("BrandTitle");
@@ -256,26 +262,43 @@ void MainWindow::setupToolbar() {
     auto* spacer = new QWidget(mainToolBar_);
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     mainToolBar_->addWidget(spacer);
-    actThemeToggle_ = mainToolBar_->addAction(tr("Theme"), this, &MainWindow::actionToggleTheme);
+    actThemeToggle_ = mainToolBar_->addAction(QString(), this, &MainWindow::actionToggleTheme);
+    actThemeToggle_->setToolTip(tr("Toggle Dark / Light Theme"));
 }
 
 void MainWindow::setupWorkspace() {
     auto* central = new QWidget(this);
     auto* rootLayout = new QVBoxLayout(central);
-    rootLayout->setContentsMargins(8, 6, 8, 6);
-    rootLayout->setSpacing(6);
+    rootLayout->setContentsMargins(0, 0, 0, 0);
+    rootLayout->setSpacing(0);
 
-    // Address / Breadcrumb / Search bar
-    auto* navCard = new QWidget(central);
-    navCard->setObjectName("NavBarCard");
-    auto* navLayout = new QHBoxLayout(navCard);
-    navLayout->setContentsMargins(6, 4, 6, 4);
+    // Main horizontal splitter: Flush Sidebar | Right Workspace (NavBar + Tabs) | Preview
+    mainSplitter_ = new QSplitter(Qt::Horizontal, central);
+    mainSplitter_->setHandleWidth(1);
+    mainSplitter_->setChildrenCollapsible(false);
+
+    sidebar_ = new NavigationSidebar(mainSplitter_);
+    sidebar_->setVisible(settings_.showSidebar);
+    connect(sidebar_, &NavigationSidebar::homeRequested, this, &MainWindow::openHomeTab);
+    connect(sidebar_, &NavigationSidebar::folderRequested, this, &MainWindow::openFolderInTab);
+    connect(sidebar_, &NavigationSidebar::archiveRequested, this, [this](const QString& p) { openArchiveInTab(p); });
+
+    auto* workspacePane = new QWidget(mainSplitter_);
+    auto* workspaceLayout = new QVBoxLayout(workspacePane);
+    workspaceLayout->setContentsMargins(0, 0, 0, 0);
+    workspaceLayout->setSpacing(0);
+
+    // Compact contextual Address / Breadcrumb / Filter bar (auto-hidden on Zen Home tab)
+    navBar_ = new QWidget(workspacePane);
+    navBar_->setObjectName("NavBarCard");
+    auto* navLayout = new QHBoxLayout(navBar_);
+    navLayout->setContentsMargins(10, 5, 10, 5);
     navLayout->setSpacing(4);
 
-    backBtn_ = new QPushButton(navCard);
-    forwardBtn_ = new QPushButton(navCard);
-    upBtn_ = new QPushButton(navCard);
-    refreshBtn_ = new QPushButton(navCard);
+    backBtn_ = new QPushButton(navBar_);
+    forwardBtn_ = new QPushButton(navBar_);
+    upBtn_ = new QPushButton(navBar_);
+    refreshBtn_ = new QPushButton(navBar_);
     for (auto* b : {backBtn_, forwardBtn_, upBtn_, refreshBtn_}) {
         b->setFixedSize(26, 26);
         b->setProperty("navControl", true);
@@ -286,14 +309,14 @@ void MainWindow::setupWorkspace() {
     refreshBtn_->setToolTip("Refresh (F5)");
     for (auto* b : {backBtn_, forwardBtn_, upBtn_, refreshBtn_}) b->setAccessibleName(b->toolTip());
 
-    addressEdit_ = new QLineEdit(navCard);
+    addressEdit_ = new QLineEdit(navBar_);
     addressEdit_->setPlaceholderText(tr("Enter a folder or archive path…"));
     addressEdit_->setAccessibleName(tr("Location"));
 
-    searchEdit_ = new QLineEdit(navCard);
+    searchEdit_ = new QLineEdit(navBar_);
     searchEdit_->setPlaceholderText(tr("Filter…"));
     searchEdit_->setAccessibleName(tr("Filter files"));
-    searchEdit_->setMaximumWidth(185);
+    searchEdit_->setMaximumWidth(175);
     searchEdit_->setClearButtonEnabled(true);
 
     navLayout->addWidget(backBtn_);
@@ -302,7 +325,7 @@ void MainWindow::setupWorkspace() {
     navLayout->addWidget(refreshBtn_);
     navLayout->addWidget(addressEdit_, 1);
     navLayout->addWidget(searchEdit_);
-    newTabBtn_ = new QPushButton(navCard);
+    newTabBtn_ = new QPushButton(navBar_);
     newTabBtn_->setFixedSize(26, 26);
     newTabBtn_->setProperty("navControl", true);
     newTabBtn_->setAccessibleName(tr("New folder tab"));
@@ -311,7 +334,7 @@ void MainWindow::setupWorkspace() {
         openFolderInTab(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation));
     });
     navLayout->addWidget(newTabBtn_);
-    rootLayout->addWidget(navCard);
+    workspaceLayout->addWidget(navBar_);
 
     connect(backBtn_, &QPushButton::clicked, this, [this] { if (auto* b = currentBrowserTab()) b->goBack(); });
     connect(forwardBtn_, &QPushButton::clicked, this, [this] { if (auto* b = currentBrowserTab()) b->goForward(); });
@@ -320,18 +343,7 @@ void MainWindow::setupWorkspace() {
     connect(addressEdit_, &QLineEdit::returnPressed, this, &MainWindow::onAddressEntered);
     connect(searchEdit_, &QLineEdit::textChanged, this, &MainWindow::onFilterEdited);
 
-    // Main horizontal splitter: Sidebar | Tabs | Preview
-    mainSplitter_ = new QSplitter(Qt::Horizontal, central);
-    mainSplitter_->setHandleWidth(6);
-    mainSplitter_->setChildrenCollapsible(false);
-
-    sidebar_ = new NavigationSidebar(mainSplitter_);
-    sidebar_->setVisible(settings_.showSidebar);
-    connect(sidebar_, &NavigationSidebar::homeRequested, this, &MainWindow::openHomeTab);
-    connect(sidebar_, &NavigationSidebar::folderRequested, this, &MainWindow::openFolderInTab);
-    connect(sidebar_, &NavigationSidebar::archiveRequested, this, [this](const QString& p) { openArchiveInTab(p); });
-
-    tabs_ = new QTabWidget(mainSplitter_);
+    tabs_ = new QTabWidget(workspacePane);
     tabs_->setObjectName("WorkspaceTabs");
     tabs_->setTabsClosable(true);
     tabs_->setMovable(true);
@@ -340,6 +352,7 @@ void MainWindow::setupWorkspace() {
     tabs_->tabBar()->setElideMode(Qt::ElideRight);
     tabs_->tabBar()->setDrawBase(false);
     tabs_->tabBar()->installEventFilter(this);
+    workspaceLayout->addWidget(tabs_, 1);
 
     connect(tabs_, &QTabWidget::currentChanged, this, &MainWindow::onCurrentTabChanged);
     connect(tabs_, &QTabWidget::tabCloseRequested, this, &MainWindow::onTabCloseRequested);
@@ -384,12 +397,12 @@ void MainWindow::setupWorkspace() {
     });
 
     mainSplitter_->addWidget(sidebar_);
-    mainSplitter_->addWidget(tabs_);
+    mainSplitter_->addWidget(workspacePane);
     mainSplitter_->addWidget(previewPanel_);
     mainSplitter_->setStretchFactor(0, 0);
     mainSplitter_->setStretchFactor(1, 1);
     mainSplitter_->setStretchFactor(2, 0);
-    mainSplitter_->setSizes({165, 580, 220});
+    mainSplitter_->setSizes({158, 560, 220});
 
     rootLayout->addWidget(mainSplitter_, 1);
     setCentralWidget(central);
@@ -1121,6 +1134,7 @@ void MainWindow::updateToolbarAndStatus() {
     auto* b = currentBrowserTab();
     const bool inArchive = (b && b->mode() == BrowserTabWidget::Mode::Archive);
 
+    if (navBar_) navBar_->setVisible(b != nullptr);
     backBtn_->setEnabled(b && b->canGoBack());
     forwardBtn_->setEnabled(b && b->canGoForward());
     upBtn_->setEnabled(b != nullptr);

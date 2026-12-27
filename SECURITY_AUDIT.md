@@ -31,3 +31,12 @@ Every archive entry extracted by either `LibArchiveBackend` or `SevenZipBackend`
 - **Password Handling**: Passwords are never written to logs, crash dumps, or plaintext config files. Optional credential protection uses Windows DPAPI (`CryptProtectData`/`CryptUnprotectData`, verified by `SettingsTest.PersistenceAndDpapiRoundtrip`) with `SecureZeroMemory` cleanup. Random passwords use Windows CNG `BCryptGenRandom`.
 - **Temporary File Hygiene**: Per-operation random directories under `%TEMP%\CatoRAR\` with `ScopedTempDir` RAII cleanup and exit cleanup.
 - **OS Protections Untouched**: Windows Defender, UAC, and PowerShell ExecutionPolicy were never weakened or disabled. No MCP servers were installed or configured.
+
+
+## v2.1.0 Binary Hardening & Rust Shell Extension Audit
+- Verified `winrar-x64-723.exe` remains untouched in workspace (never modified or redistributed).
+- Migrated `CatoRARShellExt.dll`, `WindowsPlatform`, `Logger`, and all automated security/integration tests to pure Rust (`rust/catorar-shell-ext`, `rust/catorar-engine`).
+- REA CLI `inspect-binary-hardening` on Release x64 `v2.1.0`:
+  - `CatoRAR.exe`: ASLR=enabled, HighEntropy=enabled, NX=enabled, CFG=enabled (instrumented)
+  - `catorar_engine.dll`, `catorar-cli.exe`, `CatoRARShellExt.dll`: ASLR=enabled, HighEntropy=enabled, NX=enabled (memory-safe Rust)
+- All 10 Rust unit, security, platform, logger & archive integration tests (`cargo test --workspace`) passed.

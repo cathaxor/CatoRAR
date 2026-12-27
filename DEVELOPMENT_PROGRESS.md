@@ -36,3 +36,15 @@ Measured via `dist\stage-x64\catorar-cli.exe benchmark` (16 MiB deterministic st
 | `dist\stage-x64\CatoRARShellExt.dll` | `47,104` | `2AB265A1EDF35F9297429E68F46A948A026F0824A27733B697DE3EBE909886C2` |
 | `dist\CatoRAR-Setup-x64.exe` | `11,604,792` | `2DDA335F8FA7A0400FA11C57FB333B41B657B214A7E3B06252D6EF397A638022` |
 | `dist\CatoRAR-Portable-x64.zip` | `13,921,604` | `FEBFE3DD2B9E6BEE6106DCDDE73E3CB802F7C9CAF73277936C4F88A679BD468A` |
+
+
+## Release v2.1.0 — Minimal UI Redesign, Neon Cat Emblem & Zero-C++ Backend/Platform/Shell
+- Replaced all remaining non-GUI C++ code with Rust:
+  - `rust/catorar-shell-ext/` → pure Rust `CatoRARShellExt.dll` (`IShellExtInit`, `IContextMenu`, `IClassFactory`)
+  - `rust/catorar-engine/src/platform.rs` & `logger.rs` → pure Rust Windows DWM/registry/shell integration and logger
+  - Ported all 10 unit/security/platform/logger/integration tests into `rust/catorar-engine/tests/engine_tests.rs` and removed `vcpkg.json` & GoogleTest
+- Integrated cropped anti-aliased Neon Cat Archive Icon across multi-res PNGs (`16..512`), `catorar.ico`, Qt resources, and Inno Setup.
+- Redesigned UI into an ultra-minimal Obsidian Midnight (`#0B0D13`) & Minimal Light (`#F8F9FC`) desktop experience with flush sidebar, borderless file browser, contextual path bar, and Zen Home Dashboard.
+- Verified `10/10` Rust tests via `ctest`, live GUI `--smoke-test`, 7-Zip 26.06 cross-verification, REA hardening, and final `v2.1.0` packages:
+  - `CatoRAR-Setup-x64.exe` (`12,127,485 B`, SHA-256 `9631A928FA0914A466C1C914F0EFBEFF15780E02D455F5F2FC4C8FE79DB1CB9E`)
+  - `CatoRAR-Portable-x64.zip` (`14,346,297 B`, SHA-256 `25D570EFAEFA3256493C58C7BDD444A55374D8DF7E5E65826DBE2162C11DB0AF`)

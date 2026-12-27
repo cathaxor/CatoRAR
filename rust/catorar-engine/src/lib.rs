@@ -4,6 +4,8 @@ pub mod detector;
 pub mod engine;
 pub mod ffi;
 pub mod hasher;
+pub mod logger;
+pub mod platform;
 pub mod preview;
 pub mod security;
 pub mod settings;

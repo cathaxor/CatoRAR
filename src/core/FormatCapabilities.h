@@ -24,7 +24,7 @@ struct FormatCapability {
     bool supportsComments = false;
     std::vector<CompressionMethod> supportedMethods;
     std::vector<EncryptionMethod> supportedEncryptions;
-    std::string preferredBackend; // "7-Zip", "libarchive", or "7-Zip / libarchive"
+    std::string preferredBackend; // "Rust" or "Rust + 7-Zip COM"
     std::string notes;
 };
 

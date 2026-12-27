@@ -881,21 +881,27 @@ SettingsDialog::SettingsDialog(const AppSettings& current,
     auto* abLayout = new QVBoxLayout(aboutPage);
     auto* abTop = new QHBoxLayout();
     auto* logo = new QLabel(aboutPage);
-    logo->setPixmap(ThemeManager::logoIcon().pixmap(QSize(64, 64), devicePixelRatioF()));
+    QPixmap abLogo = QPixmap(QStringLiteral(":/branding/catorar-128.png"))
+                         .scaled(64 * devicePixelRatioF(), 64 * devicePixelRatioF(),
+                                 Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    abLogo.setDevicePixelRatio(devicePixelRatioF());
+    logo->setPixmap(abLogo);
+    logo->setFixedSize(66, 66);
     abTop->addWidget(logo);
     auto* abTxt = new QLabel(
         QString("<h2>CatoRAR %1</h2>"
                 "Developer: <b>%2</b><br>"
                 "Website: <a href=\"%3\">%3</a><br>"
                 "OS: %4<br>"
-                "License: MIT License (Qt 6 LGPL-3.0, 7-Zip LGPL-2.1, libarchive BSD-2-Clause)")
+                "Architecture: 100% Rust Backend & Shell Extension + Native Qt 6 GUI<br>"
+                "License: MIT License (Qt 6 LGPL-3.0, 7-Zip LGPL-2.1)")
             .arg(kAppVersion, kAppDeveloper, kAppWebsite, QString::fromStdString(WindowsPlatform::osVersionSummary())),
         aboutPage);
     abTxt->setOpenExternalLinks(true);
     abTop->addWidget(abTxt, 1);
     abLayout->addLayout(abTop);
 
-    QString backendText = "Active Compression & Archive Backends:\n";
+    QString backendText = "Active Rust Compression & Archive Backends:\n";
     for (const auto& b : engine_.backendStatuses()) {
         backendText += QString("  • %1: %2 (%3)\n")
                            .arg(QString::fromStdString(b.name),
@@ -903,11 +909,11 @@ SettingsDialog::SettingsDialog(const AppSettings& current,
                                 QString::fromStdString(b.detail));
     }
     backendText += "\nThird-Party Open-Source Acknowledgements:\n"
-                   "  • Qt 6 Widgets / SVG (LGPL-3.0, The Qt Company)\n"
-                   "  • libarchive (BSD-2-Clause)\n"
+                   "  • Rust Core Engine (catorar_engine.dll), CLI (catorar-cli.exe) & COM Shell Extension (CatoRARShellExt.dll)\n"
+                   "  • Rust Crates: zip, tar, flate2, bzip2, xz2, zstd (zstdmt), lz4_flex, crc32fast, sha2, windows-sys\n"
                    "  • 7-Zip 7z.dll COM Runtime (LGPL-2.1 + unRAR decompression restriction, Igor Pavlov)\n"
-                   "  • zlib (zlib License), Zstandard (BSD-3-Clause), liblzma (0BSD), bzip2, LZ4 (BSD-2-Clause)\n"
-                   "  • Windows CNG (bcrypt.lib) for SHA-256 & CSPRNG\n";
+                   "  • Qt 6 Widgets / SVG (LGPL-3.0, The Qt Company)\n"
+                   "  • Windows CNG & DPAPI for cryptographic RNG and optional secret protection\n";
     auto* licEdit = new QPlainTextEdit(backendText, aboutPage);
     licEdit->setReadOnly(true);
     abLayout->addWidget(licEdit, 1);

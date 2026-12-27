@@ -1,13 +1,11 @@
 cmake_minimum_required(VERSION 3.26)
-project(CatoRAR VERSION 2.0.0 LANGUAGES CXX)
+project(CatoRAR VERSION 2.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(CATORAR_BUILD_GUI "Build Qt 6 desktop GUI (CatoRAR.exe)" ON)
-option(CATORAR_BUILD_SHELL_EXT "Build Windows Explorer COM shell extension (CatoRARShellExt.dll)" ON)
-option(CATORAR_BUILD_TESTS "Build GoogleTest FFI verification suite" ON)
 
 if(MSVC)
     add_compile_options(/W4 /utf-8 /EHsc /GS /sdl /permissive-)
@@ -23,7 +21,10 @@ endif()
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Svg LinguistTools)
 
-# 1. Full Rust Backend Workspace (catorar_engine.dll + pure Rust catorar-cli.exe)
+# 1. 100% Rust Workspace:
+#    - catorar_engine.dll   (archive codecs, 7-Zip COM, security, preview, settings, platform, logger)
+#    - catorar-cli.exe      (pure Rust CLI)
+#    - CatoRARShellExt.dll  (pure Rust Windows Explorer COM shell extension)
 find_program(CARGO_EXECUTABLE cargo REQUIRED)
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
     set(RUST_PROFILE_DIR "release")
@@ -37,37 +38,19 @@ set(RUST_TARGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rust/target/${RUST_PROFILE_DIR}
 set(RUST_ENGINE_DLL "${RUST_TARGET_DIR}/catorar_engine.dll")
 set(RUST_ENGINE_LIB "${RUST_TARGET_DIR}/catorar_engine.dll.lib")
 set(RUST_CLI_EXE    "${RUST_TARGET_DIR}/catorar-cli.exe")
+set(RUST_SHELL_DLL  "${RUST_TARGET_DIR}/CatoRARShellExt.dll")
 
-add_custom_target(catorar_rust_backend ALL
+add_custom_target(catorar_rust_workspace ALL
     COMMAND ${CARGO_EXECUTABLE} ${CARGO_BUILD_ARGS}
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${RUST_ENGINE_DLL}" "${CMAKE_CURRENT_BINARY_DIR}/catorar_engine.dll"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${RUST_CLI_EXE}" "${CMAKE_CURRENT_BINARY_DIR}/catorar-cli.exe"
-    BYPRODUCTS "${RUST_ENGINE_LIB}" "${RUST_ENGINE_DLL}" "${RUST_CLI_EXE}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${RUST_CLI_EXE}"    "${CMAKE_CURRENT_BINARY_DIR}/catorar-cli.exe"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${RUST_SHELL_DLL}"  "${CMAKE_CURRENT_BINARY_DIR}/CatoRARShellExt.dll"
+    BYPRODUCTS "${RUST_ENGINE_LIB}" "${RUST_ENGINE_DLL}" "${RUST_CLI_EXE}" "${RUST_SHELL_DLL}"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/rust"
-    COMMENT "Building 100% Rust backend (catorar_engine.dll & catorar-cli.exe)"
+    COMMENT "Building 100% Rust backend, CLI, and COM Shell Extension"
 )
 
-# 2. Thin C++ FFI facade + Windows platform helpers (zero C++ archive/codec/security logic)
-add_library(catorar_core STATIC
-    src/ffi/RustBackendBridge.cpp
-    src/core/Logger.cpp
-    src/platform/windows/WindowsPlatform.cpp
-)
-add_dependencies(catorar_core catorar_rust_backend)
-target_include_directories(catorar_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(catorar_core PUBLIC
-    "${RUST_ENGINE_LIB}"
-    Qt6::Core
-    dwmapi
-    ole32
-    oleaut32
-    shell32
-    shlwapi
-    version
-    advapi32
-)
-
-# 3. Native Qt 6 Desktop GUI (CatoRAR.exe)
+# 2. Native Qt 6 Desktop GUI (CatoRAR.exe) + thin FFI bridge to Rust
 if(CATORAR_BUILD_GUI)
     set(CMAKE_AUTOMOC ON)
     set(CMAKE_AUTORCC ON)
@@ -76,6 +59,7 @@ if(CATORAR_BUILD_GUI)
         src/app/main.cpp
         src/app/app.rc
         src/app/app.manifest
+        src/ffi/RustBackendBridge.cpp
         src/operations/OperationWorker.h
         src/ui/themes/ThemeManager.h
         src/ui/themes/ThemeManager.cpp
@@ -101,8 +85,10 @@ if(CATORAR_BUILD_GUI)
         src/ui/windows/MainWindow.cpp
         assets/resources.qrc
     )
+    add_dependencies(CatoRAR catorar_rust_workspace)
+    target_include_directories(CatoRAR PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_link_libraries(CatoRAR PRIVATE
-        catorar_core
+        "${RUST_ENGINE_LIB}"
         Qt6::Core
         Qt6::Gui
         Qt6::Widgets
@@ -123,24 +109,10 @@ if(CATORAR_BUILD_GUI)
     add_dependencies(CatoRAR catorar_translations)
 endif()
 
-# 4. Windows Explorer COM Shell Extension (CatoRARShellExt.dll)
-if(CATORAR_BUILD_SHELL_EXT)
-    add_library(CatoRARShellExt SHARED
-        src/integration/CatoRARShellExt.cpp
-        src/integration/CatoRARShellExt.def
-    )
-    target_link_libraries(CatoRARShellExt PRIVATE shell32 ole32 user32 shlwapi)
-endif()
-
-# 5. Automated C++ <-> Rust FFI unit, security & integration tests
-if(CATORAR_BUILD_TESTS)
-    enable_testing()
-    find_package(GTest CONFIG REQUIRED)
-    add_executable(catorar_tests
-        tests/unit/CoreAndSecurityTests.cpp
-        tests/integration/ArchiveIntegrationTests.cpp
-    )
-    target_link_libraries(catorar_tests PRIVATE catorar_core GTest::gtest GTest::gtest_main)
-    include(GoogleTest)
-    gtest_discover_tests(catorar_tests DISCOVERY_MODE PRE_TEST)
-endif()
+# 3. 100% Rust Automated Test Suite via CTest -> cargo test --workspace
+enable_testing()
+add_test(
+    NAME catorar_rust_tests
+    COMMAND ${CARGO_EXECUTABLE} test --workspace
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/rust"
+)

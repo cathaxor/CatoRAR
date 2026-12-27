@@ -3,7 +3,6 @@
 
 #include <QDir>
 #include <QFileInfo>
-#include <QLabel>
 #include <QStandardPaths>
 #include <QStorageInfo>
 #include <QTimer>
@@ -19,21 +18,16 @@ constexpr int kRolePath = Qt::UserRole + 2;
 NavigationSidebar::NavigationSidebar(QWidget* parent) : QWidget(parent) {
     setObjectName("SidebarContainer");
     setAttribute(Qt::WA_StyledBackground);
-    setMinimumWidth(145);
-    setMaximumWidth(250);
+    setMinimumWidth(148);
+    setMaximumWidth(240);
 
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(6, 8, 6, 6);
-    layout->setSpacing(4);
-
-    auto* heading = new QLabel(tr("Places"), this);
-    heading->setProperty("typeRole", "section");
-    heading->setContentsMargins(4, 0, 0, 0);
-    layout->addWidget(heading);
+    layout->setContentsMargins(8, 10, 8, 8);
+    layout->setSpacing(2);
 
     tree_ = new QTreeWidget(this);
     tree_->setHeaderHidden(true);
-    tree_->setIndentation(12);
+    tree_->setIndentation(10);
     tree_->setIconSize(QSize(14, 14));
     tree_->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     tree_->setAccessibleName(tr("Places"));
@@ -58,6 +52,17 @@ void NavigationSidebar::refresh(const AppSettings& settings) {
     tree_->clear();
     const auto& pal = ThemeManager::currentPalette();
 
+    auto addGroup = [&](const QString& label) {
+        auto* grp = new QTreeWidgetItem(tree_, {label});
+        grp->setForeground(0, pal.textSecondary);
+        QFont f = grp->font(0);
+        f.setWeight(QFont::DemiBold);
+        f.setPointSize(std::max(8, f.pointSize() - 1));
+        grp->setFont(0, f);
+        grp->setExpanded(true);
+        return grp;
+    };
+
     auto addLeaf = [&](QTreeWidgetItem* parent, const QString& label, const QString& iconName,
                        const QString& kind, const QString& path) {
         auto* it = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(tree_);
@@ -71,36 +76,35 @@ void NavigationSidebar::refresh(const AppSettings& settings) {
 
     addLeaf(nullptr, tr("Home"), "home", "home", {});
 
-    auto* quick = new QTreeWidgetItem(tree_, {"Quick Access"});
-    quick->setExpanded(true);
+    auto* quick = addGroup(tr("Quick Access"));
     addLeaf(quick, "Desktop", "folder", "folder", QStandardPaths::writableLocation(QStandardPaths::DesktopLocation));
     addLeaf(quick, "Downloads", "folder", "folder", QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
     addLeaf(quick, "Documents", "folder", "folder", QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
     addLeaf(quick, "Pictures", "folder", "folder", QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));
 
-    auto* recent = new QTreeWidgetItem(tree_, {"Recent Archives"});
-    recent->setExpanded(true);
-    int rCount = 0;
-    for (const auto& r : settings.recentArchives) {
-        const QString qp = QString::fromStdString(r);
-        QFileInfo fi(qp);
-        if (!fi.exists()) continue;
-        addLeaf(recent, fi.fileName(), "clock", "archive", qp);
-        if (++rCount >= 8) break;
+    if (!settings.recentArchives.empty()) {
+        auto* recent = addGroup(tr("Recent"));
+        int rCount = 0;
+        for (const auto& r : settings.recentArchives) {
+            const QString qp = QString::fromStdString(r);
+            QFileInfo fi(qp);
+            if (!fi.exists()) continue;
+            addLeaf(recent, fi.fileName(), "clock", "archive", qp);
+            if (++rCount >= 6) break;
+        }
     }
 
-    auto* favs = new QTreeWidgetItem(tree_, {"Favorites"});
-    favs->setExpanded(true);
-    for (const auto& f : settings.favoritePaths) {
-        const QString qp = QString::fromStdString(f);
-        QFileInfo fi(qp);
-        const QString kind = fi.isDir() ? "folder" : "archive";
-        addLeaf(favs, fi.fileName().isEmpty() ? qp : fi.fileName(), "star", kind, qp);
+    if (!settings.favoritePaths.empty()) {
+        auto* favs = addGroup(tr("Favorites"));
+        for (const auto& f : settings.favoritePaths) {
+            const QString qp = QString::fromStdString(f);
+            QFileInfo fi(qp);
+            const QString kind = fi.isDir() ? "folder" : "archive";
+            addLeaf(favs, fi.fileName().isEmpty() ? qp : fi.fileName(), "star", kind, qp);
+        }
     }
 
-    auto* pc = new QTreeWidgetItem(tree_, {"This PC"});
-    pc->setExpanded(true);
-    // Defer volume probing to next event-loop tick so startup never stalls on sleeping drives
+    auto* pc = addGroup(tr("Drives"));
     const uint64_t gen = ++refreshGen_;
     QTimer::singleShot(0, this, [this, pc, gen] {
         if (gen != refreshGen_ || !tree_) return;

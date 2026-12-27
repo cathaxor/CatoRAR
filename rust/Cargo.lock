@@ -76,7 +76,7 @@ dependencies = [
 
 [[package]]
 name = "catorar-cli"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "catorar-engine",
  "serde_json",
@@ -85,7 +85,7 @@ dependencies = [
 
 [[package]]
 name = "catorar-engine"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "base64",
  "bzip2",
@@ -100,6 +100,13 @@ dependencies = [
  "xz2",
  "zip",
  "zstd",
+]
+
+[[package]]
+name = "catorar-shell-ext"
+version = "2.1.0"
+dependencies = [
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

@@ -15,9 +15,6 @@
         "strategy": "external"
       },
       "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "C:/Program Files/Microsoft Visual Studio/18/Community/VC/vcpkg/scripts/buildsystems/vcpkg.cmake",
-        "VCPKG_TARGET_TRIPLET": "x64-windows",
-        "VCPKG_INSTALLED_DIR": "${sourceDir}/build/vcpkg_installed",
         "CMAKE_PREFIX_PATH": "C:/Qt/6.8.3/msvc2022_64",
         "CMAKE_CXX_STANDARD": "20",
         "CMAKE_CXX_STANDARD_REQUIRED": "ON"
@@ -25,7 +22,7 @@
     },
     {
       "name": "windows-x64-debug",
-      "displayName": "Windows x64 Debug (MSVC + Ninja)",
+      "displayName": "Windows x64 Debug (Rust + Qt6)",
       "inherits": "windows-x64-base",
       "binaryDir": "${sourceDir}/build/debug",
       "cacheVariables": {
@@ -34,7 +31,7 @@
     },
     {
       "name": "windows-x64-release",
-      "displayName": "Windows x64 Release (MSVC + Ninja)",
+      "displayName": "Windows x64 Release (Rust + Qt6)",
       "inherits": "windows-x64-base",
       "binaryDir": "${sourceDir}/build/release",
       "cacheVariables": {

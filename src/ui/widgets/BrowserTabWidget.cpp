@@ -29,7 +29,7 @@ bool g_clipboardCut = false;
 BrowserTabWidget::BrowserTabWidget(QWidget* parent) : QWidget(parent) {
     setAcceptDrops(true);
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 4, 0, 0);
+    layout->setContentsMargins(0, 0, 0, 0);
 
     archiveModel_ = new ArchiveListModel(this);
 
@@ -38,9 +38,10 @@ BrowserTabWidget::BrowserTabWidget(QWidget* parent) : QWidget(parent) {
     treeView_ = new QTreeView(stack_);
     treeView_->setObjectName("FileDetails");
     treeView_->setAccessibleName(tr("File details"));
+    treeView_->setFrameShape(QFrame::NoFrame);
     treeView_->setRootIsDecorated(false);
     treeView_->setItemsExpandable(false);
-    treeView_->setAlternatingRowColors(true);
+    treeView_->setAlternatingRowColors(false);
     treeView_->setSelectionMode(QAbstractItemView::ExtendedSelection);
     treeView_->setSelectionBehavior(QAbstractItemView::SelectRows);
     treeView_->setSortingEnabled(true);
