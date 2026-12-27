@@ -3,11 +3,12 @@
 ## Prerequisites
 
 - **Windows 10 or Windows 11 (x64)**
-- **Visual Studio 2022 / 2026** (MSVC x64 C++20 compiler + Windows SDK + bundled `vcpkg`)
+- **Rust & Cargo** (`x86_64-pc-windows-msvc`, tested with `rustc 1.100.1`)
+- **Visual Studio 2022 / 2026** (MSVC x64 C++20 compiler + Windows SDK + bundled `vcpkg` for GoogleTest only)
 - **CMake 3.26+** and **Ninja**
 - **Qt 6.8.3+** (`msvc2022_64` kit with `Qt6Core`, `Qt6Gui`, `Qt6Widgets`, `Qt6Svg`, `Qt6LinguistTools` installed in `C:\Qt\6.8.3\msvc2022_64`)
 - **Inno Setup 6** (for building `CatoRAR-Setup-x64.exe`)
-- **7-Zip x64** (`C:\Program Files\7-Zip\7z.dll`, LGPL-2.1 runtime backend)
+- **7-Zip x64** (`C:\Program Files\7-Zip\7z.dll`, LGPL-2.1 runtime backend loaded via Rust COM FFI)
 
 ## 1. Install C++ Dependencies via vcpkg
 

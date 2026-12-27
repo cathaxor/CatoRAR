@@ -4,13 +4,14 @@
 
 All three Release x64 binaries were compiled with MSVC `/GS /sdl /guard:cf /DYNAMICBASE /HIGHENTROPYVA /NXCOMPAT` and verified with `rea.cmd inspect-binary-hardening`:
 
-| Binary | ASLR (`dynamic_base`) | 64-bit ASLR (`high_entropy_va`) | DEP (`nx_compat`) | CFG (`guard_cf`) | CFG Instrumented | Authenticode |
-|---|---|---|---|---|---|---|
-| `CatoRAR.exe` | Enabled | Enabled | Enabled | Enabled | Enabled | Unsigned (no cert used) |
-| `catorar-cli.exe` | Enabled | Enabled | Enabled | Enabled | Enabled | Unsigned (no cert used) |
-| `CatoRARShellExt.dll` | Enabled | Enabled | Enabled | Enabled | Enabled | Unsigned (no cert used) |
+| Binary | ASLR (`dynamic_base`) | 64-bit ASLR (`high_entropy_va`) | DEP (`nx_compat`) | CFG (`guard_cf`) | Authenticode |
+|---|---|---|---|---|---|
+| `CatoRAR.exe` (Qt 6 UI) | Enabled | Enabled | Enabled | Enabled & Instrumented | Unsigned (no cert used) |
+| `catorar_engine.dll` (Rust Backend) | Enabled | Enabled | Enabled | Memory-safe Rust | Unsigned (no cert used) |
+| `catorar-cli.exe` (Pure Rust CLI) | Enabled | Enabled | Enabled | Memory-safe Rust | Unsigned (no cert used) |
+| `CatoRARShellExt.dll` (Explorer COM) | Enabled | Enabled | Enabled | Enabled & Instrumented | Unsigned (no cert used) |
 
-## 2. Extraction Security Protections (`src/security/ExtractionGuard.cpp`)
+## 2. Extraction Security Protections (`rust/catorar-engine/src/security.rs`)
 
 Every archive entry extracted by either `LibArchiveBackend` or `SevenZipBackend` is validated **before** opening any output handle:
 

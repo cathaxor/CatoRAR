@@ -3,9 +3,6 @@
 #include "core/Hasher.h"
 #include "security/ExtractionGuard.h"
 
-#include <archive.h>
-#include <archive_entry.h>
-
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -188,23 +185,30 @@ TEST(ArchiveIntegrationTest, MaliciousZipSlipArchiveIsBlockedOnExtract) {
     ASSERT_TRUE(tmp.ok());
     ScopedTempDir scoped(*tmp.value);
 
-    // Craft a real malicious ZIP containing "../escaped.txt" using libarchive
+    // Craft a real malicious ZIP containing "../escaped.txt" (zero external C libs)
     const auto evilZip = scoped.path() / "evil.zip";
-    archive* a = archive_write_new();
-    ASSERT_NE(a, nullptr);
-    ASSERT_EQ(archive_write_set_format_zip(a), ARCHIVE_OK);
-    ASSERT_EQ(archive_write_open_filename_w(a, evilZip.c_str()), ARCHIVE_OK);
-    archive_entry* e = archive_entry_new();
-    archive_entry_set_pathname(e, "../escaped.txt");
-    archive_entry_set_filetype(e, AE_IFREG);
-    archive_entry_set_perm(e, 0644);
-    const char payload[] = "should never escape";
-    archive_entry_set_size(e, sizeof(payload) - 1);
-    ASSERT_EQ(archive_write_header(a, e), ARCHIVE_OK);
-    ASSERT_GT(archive_write_data(a, payload, sizeof(payload) - 1), 0);
-    archive_entry_free(e);
-    archive_write_close(a);
-    archive_write_free(a);
+    {
+        const std::string name = "../escaped.txt";
+        const std::string payload = "should never escape";
+        const uint32_t crc = Hasher::crc32Buffer(reinterpret_cast<const uint8_t*>(payload.data()), payload.size());
+        std::vector<uint8_t> z;
+        auto pu16 = [&](uint16_t v) { z.push_back(v & 0xFF); z.push_back((v >> 8) & 0xFF); };
+        auto pu32 = [&](uint32_t v) { for (int i = 0; i < 4; ++i) z.push_back((v >> (i * 8)) & 0xFF); };
+        auto pstr = [&](const std::string& s) { z.insert(z.end(), s.begin(), s.end()); };
+        pu32(0x04034B50); pu16(20); pu16(0); pu16(0); pu16(0); pu16(0);
+        pu32(crc); pu32(static_cast<uint32_t>(payload.size())); pu32(static_cast<uint32_t>(payload.size()));
+        pu16(static_cast<uint16_t>(name.size())); pu16(0);
+        pstr(name); pstr(payload);
+        const uint32_t cdOff = static_cast<uint32_t>(z.size());
+        pu32(0x02014B50); pu16(20); pu16(20); pu16(0); pu16(0); pu16(0); pu16(0);
+        pu32(crc); pu32(static_cast<uint32_t>(payload.size())); pu32(static_cast<uint32_t>(payload.size()));
+        pu16(static_cast<uint16_t>(name.size())); pu16(0); pu16(0); pu16(0); pu16(0); pu32(0); pu32(0);
+        pstr(name);
+        const uint32_t cdSize = static_cast<uint32_t>(z.size()) - cdOff;
+        pu32(0x06054B50); pu16(0); pu16(0); pu16(1); pu16(1); pu32(cdSize); pu32(cdOff); pu16(0);
+        std::ofstream out(evilZip, std::ios::binary | std::ios::trunc);
+        out.write(reinterpret_cast<const char*>(z.data()), static_cast<std::streamsize>(z.size()));
+    }
 
     const auto targetDir = scoped.path() / "safe_dest";
     ArchiveEngine engine;

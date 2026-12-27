@@ -1,6 +1,7 @@
 # Build outputs
 build/
 out/
+rust/target/
 *.user
 *.suo
 *.aps

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "archive/IArchiveBackend.h"
 #include "core/FormatCapabilities.h"
 #include "core/Types.h"
 
@@ -116,11 +115,7 @@ public:
         OperationControl* control = nullptr);
 
 private:
-    IArchiveBackend* selectReadBackend(ArchiveFormat fmt) const;
-    IArchiveBackend* selectWriteBackend(const CreateOptions& opts) const;
-
-    std::unique_ptr<IArchiveBackend> sevenZip_;
-    std::unique_ptr<IArchiveBackend> libArchive_;
+    void* rustEngine_ = nullptr;
 };
 
 } // namespace catorar

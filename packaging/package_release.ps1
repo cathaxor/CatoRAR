@@ -17,7 +17,7 @@ if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
 if (Test-Path $portDir) { Remove-Item $portDir -Recurse -Force }
 New-Item -ItemType Directory -Path $stageDir, "$stageDir\translations" -Force | Out-Null
 
-foreach ($f in @('CatoRAR.exe','catorar-cli.exe','CatoRARShellExt.dll','archive.dll','libz.dll','zstd.dll','liblzma.dll','bz2.dll','lz4.dll')) {
+foreach ($f in @('CatoRAR.exe','catorar-cli.exe','catorar_engine.dll','CatoRARShellExt.dll')) {
     Copy-Item (Join-Path $relDir $f) $stageDir -Force
 }
 Copy-Item 'C:\Program Files\7-Zip\7z.dll' $stageDir -Force
@@ -85,7 +85,7 @@ if ($rarCode -eq 0) { throw "RAR creation unexpectedly succeeded!" }
 Remove-Item $qaDir -Recurse -Force
 
 Write-Output "=== 5. REA binary hardening verification on Release binaries ==="
-foreach ($bin in @('CatoRAR.exe','catorar-cli.exe','CatoRARShellExt.dll')) {
+foreach ($bin in @('CatoRAR.exe','catorar-cli.exe','catorar_engine.dll','CatoRARShellExt.dll')) {
     $p = Join-Path $stageDir $bin
     $j = (& rea.cmd inspect-binary-hardening $p --json) | ConvertFrom-Json
     $rows = @{}
@@ -111,6 +111,7 @@ Write-Output "=== 8. Final Release Artifacts & SHA-256 ==="
 foreach ($art in @(
     (Join-Path $stageDir 'CatoRAR.exe'),
     (Join-Path $stageDir 'catorar-cli.exe'),
+    (Join-Path $stageDir 'catorar_engine.dll'),
     (Join-Path $stageDir 'CatoRARShellExt.dll'),
     (Join-Path $root 'dist\CatoRAR-Setup-x64.exe'),
     (Join-Path $root 'dist\CatoRAR-Portable-x64.zip')

@@ -16,7 +16,7 @@ namespace catorar {
 constexpr const char* kAppName = "CatoRAR";
 constexpr const char* kAppDeveloper = "CatHaxor";
 constexpr const char* kAppWebsite = "https://cathaxor.com";
-constexpr const char* kAppVersion = "1.0.2";
+constexpr const char* kAppVersion = "2.0.0";
 
 enum class ArchiveFormat {
     Unknown = 0,
@@ -265,47 +265,22 @@ struct BenchmarkResult {
 
 class OperationControl {
 public:
-    void requestCancel() {
-        cancelled_.store(true, std::memory_order_release);
-        resume();
-    }
+    OperationControl();
+    ~OperationControl();
+    OperationControl(const OperationControl&) = delete;
+    OperationControl& operator=(const OperationControl&) = delete;
 
-    bool isCancelled() const {
-        return cancelled_.load(std::memory_order_acquire);
-    }
+    void requestCancel();
+    bool isCancelled() const;
+    void pause();
+    void resume();
+    bool isPaused() const;
+    bool waitIfPaused();
 
-    void pause() {
-        std::lock_guard<std::mutex> lk(mu_);
-        paused_ = true;
-    }
-
-    void resume() {
-        {
-            std::lock_guard<std::mutex> lk(mu_);
-            paused_ = false;
-        }
-        cv_.notify_all();
-    }
-
-    bool isPaused() const {
-        std::lock_guard<std::mutex> lk(mu_);
-        return paused_;
-    }
-
-    // Blocks while paused; returns false if cancelled.
-    bool waitIfPaused() {
-        std::unique_lock<std::mutex> lk(mu_);
-        cv_.wait(lk, [this] {
-            return !paused_ || cancelled_.load(std::memory_order_acquire);
-        });
-        return !cancelled_.load(std::memory_order_acquire);
-    }
+    void* nativeHandle() const { return rustHandle_; }
 
 private:
-    std::atomic<bool> cancelled_{false};
-    mutable std::mutex mu_;
-    std::condition_variable cv_;
-    bool paused_{false};
+    void* rustHandle_ = nullptr;
 };
 
 using ProgressCallback = std::function<void(const ProgressSnapshot&)>;

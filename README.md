@@ -8,7 +8,7 @@
 
 [![Release](https://img.shields.io/github/v/release/cathaxor/CatoRAR?style=for-the-badge&color=3B82F6&label=Release)](https://github.com/cathaxor/CatoRAR/releases/latest)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20x64-0B1120?style=for-the-badge&logo=windows11&logoColor=3B82F6)](#downloads)
-[![Stack](https://img.shields.io/badge/Built%20With-C%2B%2B20%20%2B%20Qt%206-152036?style=for-the-badge&logo=qt&logoColor=22C55E)](#architecture)
+[![Stack](https://img.shields.io/badge/Built%20With-Rust%20Backend%20%2B%20Qt%206%20GUI-152036?style=for-the-badge&logo=rust&logoColor=F97316)](#architecture)
 [![License](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](LICENSE)
 [![Languages](https://img.shields.io/badge/UI-English%20%7C%20%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-3B82F6?style=for-the-badge)](#localization)
 
@@ -49,9 +49,9 @@ Get the latest Windows x64 binaries from the [**GitHub Releases**](https://githu
 
 | Edition | Download | Size | Description |
 |---|---|---:|---|
-| **Windows Installer** | [`CatoRAR-Setup-x64.exe`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.2/CatoRAR-Setup-x64.exe) | 11.4 MB | Guided setup with optional Explorer context menu, non-destructive OpenWith associations, and optional user `PATH` for `catorar-cli.exe` |
-| **Portable Edition** | [`CatoRAR-Portable-x64.zip`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.2/CatoRAR-Portable-x64.zip) | 13.3 MB | Extract and run anywhere — includes `portable.flag` so settings stay local with zero persistent registry writes unless opted in |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/cathaxor/CatoRAR/releases/download/v1.0.2/SHA256SUMS.txt) | 181 B | Official SHA-256 verification manifest |
+| **Windows Installer** | [`CatoRAR-Setup-x64.exe`](https://github.com/cathaxor/CatoRAR/releases/download/v2.0.0/CatoRAR-Setup-x64.exe) | 11.6 MB | Guided setup with optional Explorer context menu, non-destructive OpenWith associations, and optional user `PATH` for the pure Rust `catorar-cli.exe` |
+| **Portable Edition** | [`CatoRAR-Portable-x64.zip`](https://github.com/cathaxor/CatoRAR/releases/download/v2.0.0/CatoRAR-Portable-x64.zip) | 13.9 MB | Extract and run anywhere (22 files) — includes `portable.flag` so settings stay local with zero persistent registry writes unless opted in |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/cathaxor/CatoRAR/releases/download/v2.0.0/SHA256SUMS.txt) | 181 B | Official SHA-256 verification manifest |
 
 <details>
 <summary>Verify download integrity (PowerShell)</summary>
@@ -61,8 +61,8 @@ Get-FileHash .\CatoRAR-Setup-x64.exe -Algorithm SHA256
 Get-FileHash .\CatoRAR-Portable-x64.zip -Algorithm SHA256
 ```
 
-- `CatoRAR-Setup-x64.exe`: `a983767d343d8de08d1f1be04d739119e27b07b078572fa7336cb4c06ea69a4c`
-- `CatoRAR-Portable-x64.zip`: `8e6febbecf997f72c1d06d672e655520e6de1aa15a243eae32444274a1ecf58a`
+- `CatoRAR-Setup-x64.exe`: `2dda335f8fa7a0400fa11c57fb333b41b657b214a7e3b06252d6ef397a638022`
+- `CatoRAR-Portable-x64.zip`: `febfe3dd2b9e6bee6106dcdde73e3cb802f7c9caf73277936c4f88a679bd468a`
 
 </details>
 
@@ -86,10 +86,10 @@ Get-FileHash .\CatoRAR-Portable-x64.zip -Algorithm SHA256
 </td>
 <td width="50%" valign="top">
 
-### Dual Engine & Full Archive Toolset
-- **7-Zip COM Backend** (`7z.dll` 26.06, LGPL-2.1 dynamically loaded) + **libarchive 3.8.9** (`zlib`, `zstd`, `liblzma`, `bzip2`, `lz4`).
-- **Magic-Byte Format Detection** — detects real archive formats regardless of file extensions, with capability-gated UI controls.
-- **Complete Workflow**: Create, extract, test integrity, convert formats, search inside archives, detect duplicates, modify entries (verified rebuild), calculate CRC32/SHA-256, and benchmark.
+### 100% Rust Backend Engine (`catorar_engine.dll`)
+- **Pure Rust Native Codecs** (`zip`, `tar`, `flate2`, `bzip2`, `xz2`, multithreaded `zstd`, `lz4_flex`, SIMD `crc32fast`, `sha2`) — zero C++ `libarchive`/`zlib`/`zstd`/`lzma`/`bzip2`/`lz4` runtime DLLs.
+- **Rust Windows COM FFI (`7z.dll` LGPL-2.1)**: 7Z (LZMA2/LZMA/PPMd/BZip2/Deflate, solid blocks, AES-256 + encrypted headers, multi-volume `.7z.001`), RAR & RAR5 read/extract/test, ZIPX, WIM, ISO, UDF, CAB, ARJ, LZH, DMG, VHD/VHDX, and PE SFX inspection.
+- **Pure Rust Security, Preview & Settings**: `ExtractionGuard`, `FormatDetector`, `SafePreviewEngine`, `SettingsStore` (Windows DPAPI + CNG CSPRNG), and a **100% pure Rust `catorar-cli.exe`**.
 - **Safe In-Memory Preview Panel** for plain text, source code, JSON, XML, Markdown, images, hex view, and file hashes — **never auto-executes archive contents**.
 
 </td>
@@ -170,9 +170,10 @@ Every file extracted by either `SevenZipBackend` or `LibArchiveBackend` passes t
 
 | Binary | ASLR | High-Entropy 64-bit ASLR | DEP / NX | Control Flow Guard (CFG) |
 |---|:---:|:---:|:---:|:---:|
-| `CatoRAR.exe` | Enabled | Enabled | Enabled | Enabled & Instrumented |
-| `catorar-cli.exe` | Enabled | Enabled | Enabled | Enabled & Instrumented |
-| `CatoRARShellExt.dll` | Enabled | Enabled | Enabled | Enabled & Instrumented |
+| `CatoRAR.exe` (Qt 6 UI Shell) | Enabled | Enabled | Enabled | Enabled & Instrumented |
+| `catorar_engine.dll` (Rust Backend) | Enabled | Enabled | Enabled | Memory-safe Rust |
+| `catorar-cli.exe` (Pure Rust CLI) | Enabled | Enabled | Enabled | Memory-safe Rust |
+| `CatoRARShellExt.dll` (Explorer COM) | Enabled | Enabled | Enabled | Enabled & Instrumented |
 
 See [SECURITY_AUDIT.md](SECURITY_AUDIT.md) for the full verification report.
 
@@ -180,15 +181,16 @@ See [SECURITY_AUDIT.md](SECURITY_AUDIT.md) for the full verification report.
 
 ## Measured Performance
 
-Directly measured on Windows x64 via `catorar-cli.exe benchmark` (16 MiB structured dataset, Release `/O2 /guard:cf`):
+Directly measured on Windows x64 via pure Rust `catorar-cli.exe benchmark` (16 MiB structured dataset, Release LTO):
 
 | Algorithm | Threads | Compress Speed | Decompress Speed | Ratio |
 |---|---:|---:|---:|---:|
-| **Zstandard** (Level 3) | 16 | **1,002 MB/s** | **5,678 MB/s** | 30.6% |
-| **Deflate / zlib** (Level 6) | 1 | **124 MB/s** | **1,067 MB/s** | 31.5% |
-| **LZMA2 / XZ** (Level 3) | 16 | **35 MB/s** | **103 MB/s** | 30.5% |
+| **LZ4 Frame** (Pure Rust `lz4_flex`) | 1 | **4,334.6 MB/s** | **5,499.2 MB/s** | 2.3% |
+| **Zstandard** (Rust `zstdmt`, Level 3) | 16 | **2,704.3 MB/s** | **6,443.6 MB/s** | 0.2% |
+| **Deflate / flate2** (Pure Rust `miniz_oxide`) | 1 | **667.9 MB/s** | **2,667.2 MB/s** | 2.0% |
+| **LZMA2 / XZ** (Level 3) | 1 | **167.7 MB/s** | **1,138.3 MB/s** | 0.0% |
 
-- **Automated QA Suite**: 12/12 GoogleTest unit, security, and integration tests pass in both Debug and Release x64 (including Bangla UTF-8 filenames, Zip Slip exploit blocking, AES-256 encrypted headers, multi-volume 7Z, DPAPI round-trip, and independent 7-Zip 26.06 cross-verification).
+- **Automated QA Suites**: 5/5 Rust (`cargo test`) + 12/12 C++ ↔ Rust FFI GoogleTest tests pass in both Debug (`0.21s`) and Release (`0.14s`) x64 (including Bangla UTF-8 filenames, Zip Slip exploit blocking, AES-256 encrypted headers, multi-volume 7Z, DPAPI round-trip, and independent 7-Zip 26.06 cross-verification).
 
 ---
 
@@ -196,15 +198,16 @@ Directly measured on Windows x64 via `catorar-cli.exe benchmark` (16 MiB structu
 
 ```mermaid
 flowchart LR
-    GUI["CatoRAR.exe\n(Qt 6 Fluent GUI)"] --> Engine["ArchiveEngine\n(catorar_core)"]
-    CLI["catorar-cli.exe\n(CLI Companion)"] --> Engine
+    GUI["CatoRAR.exe\n(Qt 6 Blue Fluent GUI)"] --> FFI["Thin C++ FFI Facade\n(RustBackendBridge.cpp)"]
+    FFI --> Engine["catorar_engine.dll\n(100% Rust Backend)"]
+    CLI["catorar-cli.exe\n(100% Pure Rust CLI)"] --> Engine
     Shell["CatoRARShellExt.dll\n(Explorer COM Shell)"] --> GUI
 
-    Engine --> Detector["FormatDetector\n& Capabilities"]
-    Engine --> Guard["ExtractionGuard\n(Zip Slip / Bomb / MotW)"]
-    Engine --> B7Z["SevenZipBackend\n(Dynamic COM 7z.dll)"]
-    Engine --> BLA["LibArchiveBackend\n(zlib, zstd, lzma, bz2, lz4)"]
-    Engine --> Win["WindowsPlatform\n(CNG, DPAPI, DWM Mica, HKCU)"]
+    Engine --> Detector["detector.rs & capabilities.rs"]
+    Engine --> Guard["security.rs (ExtractionGuard)"]
+    Engine --> RustCodecs["pure_rust.rs\n(ZIP, TAR.*, GZ, BZ2, XZ, Zstd, LZ4)"]
+    Engine --> SzCom["sevenzip_com.rs\n(Rust COM FFI -> 7z.dll)"]
+    Engine --> Utils["hasher.rs · preview.rs · settings.rs"]
 ```
 
 <details>
@@ -212,24 +215,20 @@ flowchart LR
 
 ```text
 CatoRAR/
-├── assets/                 # Original SVG/PNG/ICO branding, 29 Fluent icons, EN & BN translations
-├── docs/screenshots/       # Verified desktop application screenshots
-├── packaging/              # Inno Setup 6 installer script (CatoRAR.iss) & Release staging script
-├── research/               # Read-only reference architecture notes (WinRAR & 7-Zip)
-├── scripts/                # Asset & icon generator script
+├── rust/
+│   ├── Cargo.toml                  # Rust workspace (catorar-engine + catorar-cli)
+│   ├── catorar-engine/src/         # 100% Rust backend (engine, pure_rust, sevenzip_com, security, detector, hasher, preview, settings, ffi)
+│   └── catorar-cli/src/            # 100% Pure Rust CLI companion (catorar-cli.exe)
 ├── src/
-│   ├── app/                # Entry point, Win32 version resources & HiDPI/longPath manifest
-│   ├── archive/            # ArchiveEngine + SevenZipBackend (COM) + LibArchiveBackend
-│   ├── cli/                # Shared-engine CLI companion (catorar-cli.exe)
-│   ├── core/               # FormatDetector, FormatCapabilities, CNG/zlib Hasher, Logger
-│   ├── integration/        # Windows Explorer COM IContextMenu DLL (CatoRARShellExt.dll)
-│   ├── operations/         # Background threaded worker with progress & cancellation
-│   ├── platform/windows/   # DWM Mica/dark titlebar, PowerExecutionGuard, HKCU shell verbs
-│   ├── preview/            # Safe in-memory preview engine (text, code, image, hex, hash)
-│   ├── security/           # ExtractionGuard (Zip Slip, ADS, symlinks, archive bombs, MotW)
-│   ├── settings/           # Portable/AppData settings, profiles & Windows DPAPI wrapper
-│   └── ui/                 # Fluent ThemeManager, MainWindow, Sidebar, Tabs, Models & Dialogs
-└── tests/                  # GoogleTest unit, security & integration test suites
+│   ├── app/                        # Entry point, Win32 version resources & HiDPI/longPath manifest
+│   ├── ffi/                        # Thin C++ <-> Rust FFI bridge (RustEngineFfi.h, RustBackendBridge.cpp)
+│   ├── integration/                # Windows Explorer COM IContextMenu DLL (CatoRARShellExt.dll)
+│   ├── platform/windows/           # DWM Mica/dark titlebar, PowerExecutionGuard, HKCU shell verbs
+│   └── ui/                         # Sapphire Blue Fluent Qt 6 GUI, smooth animations, models & dialogs
+├── assets/                         # Sapphire Blue SVG/PNG/ICO branding, 29 Fluent icons, EN & BN translations
+├── docs/screenshots/               # Verified desktop application screenshots
+├── packaging/                      # Inno Setup 6 installer script (CatoRAR.iss) & Release staging script
+└── tests/                          # C++ <-> Rust FFI GoogleTest verification suite
 ```
 
 </details>
